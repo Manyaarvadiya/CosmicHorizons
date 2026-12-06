@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "blocks",
+  "cookingtime": 120,
+  "experience": 0.4,
+  "group": "charged_quartz",
+  "ingredient": {
+    "item": "cosmos:charged_quartz_block"
+  },
+  "result": "cosmos:pure_charged_quartz_block"
+}

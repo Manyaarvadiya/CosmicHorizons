@@ -1,0 +1,28 @@
+{
+  "fragment": "cosmos:sky/atmosphere",
+  "samplers": [
+    { "name": "LUT","type": "sampler2D" }
+  ],
+  "uniforms": [
+    { "name": "SunDir", "type": "vec3", "value": [0, 1, 0] },
+    { "name": "SunFlat", "type": "vec2", "value": [0, 0] },
+    { "name": "TiltFactor", "type": "float", "value": [0] },
+    {"name": "SS_RainLevel","type": "float", "value": [0] },
+    { "name": "UnprojectX", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectY", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectZ", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectW", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectDenom", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectDenomW", "type": "float", "value": [1] },
+    { "name": "AuroraBlend", "type": "float", "value": [0] },
+    { "name": "AuroraLow", "type":"vec3", "value":[0, 0, 0] },
+    { "name": "AuroraHigh", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "AuroraDirA", "type": "vec2", "value": [1, 0] },
+    { "name": "AuroraDirB", "type": "vec2", "value":[1, 0] },
+    { "name": "AuroraPhase", "type": "float", "value": [0] },
+    {"name": "AtmosphereFade", "type": "float", "value": [1] },
+    { "name": "StormBlend", "type": "float", "value": [0] },
+    {"name": "StormFlash", "type": "float", "value": [0] },
+    { "name": "StormColor", "type": "vec3", "value": [0, 0, 0] }
+  ]
+}

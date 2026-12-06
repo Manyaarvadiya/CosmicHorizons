@@ -1,0 +1,38 @@
+{
+  "parent": "cosmos:enter_mars",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:martian_sculpture"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.cosmos.obtain_rocky.desc"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "cosmos:martian_sculpture"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.cosmos.obtain_rocky"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,140 @@
+{
+  "parent": "cosmos:enter_moon",
+  "criteria": {
+    "cosmos:moon/lunar_highlands": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biome": "cosmos:moon/lunar_highlands"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "cosmos:moon/lunar_plains": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biome": "cosmos:moon/lunar_plains"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "cosmos:moon/maria_boiled_fields": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biome": "cosmos:moon/maria_boiled_fields"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "cosmos:moon/maria_plains": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biome": "cosmos:moon/maria_plains"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "cosmos:moon/lunar_lava_caves": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biome": "cosmos:moon/lunar_lava_caves"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "cosmos:moon/spiky_moon_caves": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biome": "cosmos:moon/spiky_moon_caves"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.cosmos.explore_moon.desc"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "cosmos:basalt_spike"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.cosmos.explore_moon"
+    }
+  },
+  "requirements": [
+    [
+      "cosmos:moon/lunar_highlands"
+    ],
+    [
+      "cosmos:moon/lunar_plains"
+    ],
+    [
+      "cosmos:moon/maria_boiled_fields"
+    ],
+    [
+      "cosmos:moon/maria_plains"
+    ],
+    [
+      "cosmos:moon/lunar_lava_caves"
+    ],
+    [
+      "cosmos:moon/spiky_moon_caves"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  },
+  "sends_telemetry_event": true
+}

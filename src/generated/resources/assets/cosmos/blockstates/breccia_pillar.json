@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "cosmos:block/breccia_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "cosmos:block/breccia_pillar"
+    },
+    "axis=z": {
+      "model": "cosmos:block/breccia_pillar",
+      "x": 90
+    }
+  }
+}

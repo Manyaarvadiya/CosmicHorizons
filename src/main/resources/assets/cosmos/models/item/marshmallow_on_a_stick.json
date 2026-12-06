@@ -1,0 +1,64 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "cosmos:item/marshmallow_on_a_stick_raw"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [0, -90, -45],
+      "translation": [0, 3, 1.5]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, 90, 45],
+      "translation": [0, 3, 1.5]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, -90, -36],
+      "translation": [3.75, 0, -2],
+      "scale": [1.1, 1.1, 1.1]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 90, 36],
+      "translation": [3.75, 0, -2],
+      "scale": [1.1, 1.1, 1.1]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cosmos:roastedness": 0
+      },
+      "model": "cosmos:item/marshmallow/marshmallow_on_a_stick_raw"
+    },
+    {
+      "predicate": {
+        "cosmos:roastedness": 0.005
+      },
+      "model": "cosmos:item/marshmallow/marshmallow_on_a_stick_toasted"
+    },
+    {
+      "predicate": {
+        "cosmos:roastedness": 0.21
+      },
+      "model": "cosmos:item/marshmallow/marshmallow_on_a_stick_gooey"
+    },
+    {
+      "predicate": {
+        "cosmos:roastedness": 0.485
+      },
+      "model": "cosmos:item/marshmallow/marshmallow_on_a_stick_golden"
+    },
+    {
+      "predicate": {
+        "cosmos:roastedness": 0.505
+      },
+      "model": "cosmos:item/marshmallow/marshmallow_on_a_stick_charred"
+    },
+    {
+      "predicate": {
+        "cosmos:roastedness": 0.905
+      },
+      "model": "cosmos:item/marshmallow/marshmallow_on_a_stick_flaming"
+    }
+  ]
+}

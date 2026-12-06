@@ -1,0 +1,19 @@
+{
+  "debug": false,
+  "vertex": "cosmos:reentry/shock",
+  "fragment": "cosmos:reentry/shock",
+  "attributes": [
+    { "name":"Position", "type": "vec3" }
+  ],
+  "samplers": [
+    { "name": "Albedo", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name": "ModelMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ViewMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name":"NormalMat", "type":"mat3", "values": [1.0,0.0,0.0, 0.0,1.0,0.0, 0.0,0.0,1.0] },
+    { "name": "Direction", "type": "vec3", "values": [1.0, -1.0, 1.0] },
+    { "name": "Velocity", "type": "float", "values": [0.0] }
+  ]
+}

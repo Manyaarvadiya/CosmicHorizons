@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lunar_regolith_pillar": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:lunar_regolith_pillar"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "cosmos:polished_lunar_regolith_from_stonecutting_lunar_regolith_pillar"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_lunar_regolith_pillar",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cosmos:polished_lunar_regolith_from_stonecutting_lunar_regolith_pillar"
+    ]
+  },
+  "sends_telemetry_event": false
+}

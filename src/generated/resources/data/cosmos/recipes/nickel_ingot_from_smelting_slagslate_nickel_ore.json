@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 800,
+  "experience": 3.0,
+  "group": "nickel",
+  "ingredient": {
+    "item": "cosmos:slagslate_nickel_ore"
+  },
+  "result": "cosmos:nickel_ingot"
+}

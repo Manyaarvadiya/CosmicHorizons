@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "cosmos:titanium_ingot_from_blasting_umber_titanium_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_umber_titanium_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:umber_titanium_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_umber_titanium_ore",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cosmos:titanium_ingot_from_blasting_umber_titanium_ore"
+    ]
+  },
+  "sends_telemetry_event": false
+}

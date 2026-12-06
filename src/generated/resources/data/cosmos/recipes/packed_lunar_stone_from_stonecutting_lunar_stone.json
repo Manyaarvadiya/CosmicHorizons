@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "cosmos:lunar_stone"
+  },
+  "result": "cosmos:packed_lunar_stone"
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 1.0,
+  "group": "gold",
+  "ingredient": {
+    "item": "cosmos:lunar_gold_ore"
+  },
+  "result": "minecraft:raw_gold"
+}

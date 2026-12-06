@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "cosmos:block/martian_dust_layers_height2"
+    },
+    "layers=2": {
+      "model": "cosmos:block/martian_dust_layers_height4"
+    },
+    "layers=3": {
+      "model": "cosmos:block/martian_dust_layers_height6"
+    },
+    "layers=4": {
+      "model": "cosmos:block/martian_dust_layers_height8"
+    },
+    "layers=5": {
+      "model": "cosmos:block/martian_dust_layers_height10"
+    },
+    "layers=6": {
+      "model": "cosmos:block/martian_dust_layers_height12"
+    },
+    "layers=7": {
+      "model": "cosmos:block/martian_dust_layers_height14"
+    },
+    "layers=8": {
+      "model": "cosmos:block/martian_dust_layers_height16"
+    }
+  }
+}

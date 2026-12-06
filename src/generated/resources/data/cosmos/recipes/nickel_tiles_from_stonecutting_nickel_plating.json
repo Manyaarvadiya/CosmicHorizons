@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "cosmos:nickel_plating"
+  },
+  "result": "cosmos:nickel_tiles"
+}

@@ -1,0 +1,12 @@
+{
+  "fragment": "cosmos:sky/lut",
+  "samplers": [],
+  "uniforms": [
+    { "name": "DayColor", "type": "vec3", "value": [0.090, 0.420, 0.960] },
+    { "name": "NightColor", "type": "vec3", "value": [0.00, 0.00, 0.00] },
+    { "name": "GlowColor", "type": "vec3", "value": [1.400, 0.320, 0.030] },
+    { "name": "HazeColor", "type": "vec3", "value": [0.980, 0.480, 0.120] },
+    { "name": "Density", "type": "float", "value": [1] },
+    { "name": "SS_RainLevel", "type": "float", "value": [0] }
+  ]
+}

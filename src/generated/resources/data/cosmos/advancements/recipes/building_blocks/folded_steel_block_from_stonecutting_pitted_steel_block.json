@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_pitted_steel_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:pitted_steel_block"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "cosmos:folded_steel_block_from_stonecutting_pitted_steel_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_pitted_steel_block",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cosmos:folded_steel_block_from_stonecutting_pitted_steel_block"
+    ]
+  },
+  "sends_telemetry_event": false
+}

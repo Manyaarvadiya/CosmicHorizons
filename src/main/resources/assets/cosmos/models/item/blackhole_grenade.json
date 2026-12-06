@@ -1,0 +1,75 @@
+{
+	"texture_size": [32, 32],
+	"textures": {
+		"item": "cosmos:item/blackhole_grenade"
+	},
+	"elements": [
+		{
+			"from": [3, -4.5, 3],
+			"to": [13, 5.5, 13],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, -4, 8]},
+			"faces": {
+				"north": {"uv": [2.5, 2.5, 5, 5], "texture": "item"},
+				"east": {"uv": [0, 2.5, 2.5, 5], "texture": "item"},
+				"south": {"uv": [7.5, 2.5, 10, 5], "texture": "item"},
+				"west": {"uv": [5, 2.5, 7.5, 5], "texture": "item"},
+				"up": {"uv": [5, 2.5, 2.5, 0], "texture": "item"},
+				"down": {"uv": [7.5, 0, 5, 2.5], "texture": "item"}
+			}
+		},
+		{
+			"from": [2.5, -5, 2.5],
+			"to": [13.5, 6, 13.5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, -4, 8]},
+			"faces": {
+				"north": {"uv": [2.5, 7.5, 5, 10], "texture": "item"},
+				"east": {"uv": [0, 7.5, 2.5, 10], "texture": "item"},
+				"south": {"uv": [7.5, 7.5, 10, 10], "texture": "item"},
+				"west": {"uv": [5, 7.5, 7.5, 10], "texture": "item"},
+				"up": {"uv": [5, 7.5, 2.5, 5], "texture": "item"},
+				"down": {"uv": [7.5, 5, 5, 7.5], "texture": "item"}
+			}
+		}
+	],
+	"gui_light": "front",
+	"display": {
+		"thirdperson_righthand": {
+			"translation": [0, 3, 1],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"thirdperson_lefthand": {
+			"translation": [0, 3, 1],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 45, 0],
+			"translation": [0, 6, 2.25],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, -135, 0],
+			"translation": [0, 6, 2.25],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"ground": {
+			"translation": [0, 4.75, 0],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"translation": [0, 4, 0],
+			"scale": [0.625, 0.625, 0.625]
+		},
+		"head": {
+			"rotation": [0, -180, 0],
+			"translation": [0, 9.75, 0]
+		},
+		"fixed": {
+			"rotation": [0, -180, 0],
+			"translation": [0, 7.5, 0]
+		},
+		"on_shelf": {
+			"translation": [0, 15.25, 0]
+		}
+	}
+}

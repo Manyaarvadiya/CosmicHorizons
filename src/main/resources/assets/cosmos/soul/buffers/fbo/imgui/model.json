@@ -1,0 +1,10 @@
+{
+  "width": 512,
+  "height": 512,
+  "color_attachments": [
+    {
+      "preset": "rgba"
+    }
+  ],
+  "depth_attachment": {"preset": "depth24_renderbuffer"}
+}

@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:item/handheld",
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "cosmos:item/marshmallow"
+  },
+  "base": {
+    "parent": "cosmos:item/marshmallow/held/marshmallow_on_a_stick_raw_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "cosmos:item/marshmallow/gui/marshmallow_on_a_stick_raw_gui"
+    },
+    "ground": {
+      "parent": "cosmos:item/marshmallow/gui/marshmallow_on_a_stick_raw_gui"
+    },
+    "fixed": {
+      "parent": "cosmos:item/marshmallow/gui/marshmallow_on_a_stick_raw_gui"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "cookingtime": 240,
+  "experience": 0.4,
+  "group": "charged_quartz",
+  "ingredient": {
+    "item": "cosmos:charged_quartz_block"
+  },
+  "result": "cosmos:pure_charged_quartz_block"
+}

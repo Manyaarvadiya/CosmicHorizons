@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "cosmos:block/grooved_steel_block",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "cosmos:block/grooved_steel_block"
+    },
+    "axis=z": {
+      "model": "cosmos:block/grooved_steel_block",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "cosmos:cracked_breccia_bricks"
+  },
+  "result": "cosmos:breccia"
+}

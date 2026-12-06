@@ -1,0 +1,38 @@
+{
+  "parent": "cosmos:obtain_steel",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:steel_ball_white"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.cosmos.throw_steel_ball.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "cosmos:steel_ball_white"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.cosmos.throw_steel_ball"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

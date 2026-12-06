@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "cosmos:lunar_regolith"
+  },
+  "result": "cosmos:chiseled_lunar_regolith"
+}

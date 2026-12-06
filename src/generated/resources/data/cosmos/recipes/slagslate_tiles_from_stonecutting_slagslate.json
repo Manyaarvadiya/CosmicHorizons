@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "cosmos:slagslate"
+  },
+  "result": "cosmos:slagslate_tiles"
+}

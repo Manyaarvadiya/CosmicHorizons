@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "cosmos:umber_basalt"
+  },
+  "result": "cosmos:umber_basalt_bricks"
+}

@@ -1,0 +1,17 @@
+{
+  "debug": false,
+  "vertex": "cosmos:bounding/wireframe",
+  "fragment":"cosmos:bounding/wireframe",
+  "geometry": "cosmos:bounding/wireframe",
+  "attributes": [
+    { "name": "Position", "type": "vec3" },
+    { "name": "UV", "type": "vec2" }
+  ],
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "Color", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0] },
+    { "name": "LineWidth", "type": "float", "value": [1.0] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 2.0,
+  "group": "titanium",
+  "ingredient": {
+    "item": "cosmos:raw_titanium"
+  },
+  "result": "cosmos:titanium_ingot"
+}

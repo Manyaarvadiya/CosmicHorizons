@@ -1,0 +1,44 @@
+# Enable attributes
+~UV
+
+begin(TRIANGLE_STRIP)
+
+# Ring size
+p = 1.0
+q = 0.0
+s = 0.5
+h = 0.25
+
+# FRONT
+Vertex(-s, q,  s) UV(-s,  s)
+Vertex(-h, q,  h) UV(-h,  h)
+
+Vertex(s,  q,  s) UV( s,  s)
+Vertex(h,  q,  h) UV( h,  h)
+
+Vertex(s,  q, -s) UV( s, -s)
+Vertex(h,  q, -h) UV( h, -h)
+
+Vertex(-s, q, -s) UV(-s, -s)
+Vertex(-h, q, -h) UV(-h, -h)
+
+Vertex(-s, q,  s) UV(-s,  s)
+Vertex(-h, q,  h) UV(-h,  h)
+
+
+# BACK
+
+Vertex(-h, q,  h) UV(-h,  h)
+Vertex(-s, q,  s) UV(-s,  s)
+
+Vertex(h,  q,  h) UV( h,  h)
+Vertex(s,  q,  s) UV( s,  s)
+
+Vertex(h,  q, -h) UV( h, -h)
+Vertex(s,  q, -s) UV( s, -s)
+
+Vertex(-h, q, -h) UV(-h, -h)
+Vertex(-s, q, -s) UV(-s, -s)
+
+Vertex(-h, q,  h) UV(-h,  h)
+Vertex(-s, q,  s) UV(-s,  s)

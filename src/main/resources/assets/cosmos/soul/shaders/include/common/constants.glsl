@@ -1,0 +1,5 @@
+#ifndef COSMOS_COMMON_CONSTANTS
+#define COSMOS_COMMON_CONSTANTS
+const float PI = 3.14159265358979;
+
+#endif

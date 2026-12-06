@@ -1,0 +1,19 @@
+{
+  "priority": 100,
+  "fragments": [
+    {
+      "name": "bake_galaxy",
+      "shader": "cosmos:sky/skybox/classic",
+      "fbo": "cosmos:skybox",
+      "size": { "width": 1536, "height": 1024 },
+      "uniforms": [
+        { "name": "EdgeColor","type": "vec3", "values": [0.25, 0.35, 0.6] },
+        { "name": "Seed", "type": "float", "values": [0.0] },
+        { "name": "MiddleColor", "type":"vec3", "values": [0.74, 0.65, 0.8] },
+        { "name": "Custom", "type": "bool", "values": [false] },
+        { "name":"CoreColor", "type": "vec3", "values": [1.0, 0.98, 0.9] },
+        { "name": "Distance", "type": "float", "values": [0.42] }
+      ]
+    }
+  ]
+}

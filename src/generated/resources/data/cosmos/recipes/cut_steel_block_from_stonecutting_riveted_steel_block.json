@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "cosmos:riveted_steel_block"
+  },
+  "result": "cosmos:cut_steel_block"
+}

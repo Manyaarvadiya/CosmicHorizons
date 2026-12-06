@@ -1,0 +1,29 @@
+{
+  "debug": false,
+  "load": false,
+  "vertex": "cosmos:universe/planet/surface/surface",
+  "fragment": "cosmos:universe/planet/surface/surface",
+  "defines": [
+    { "flag": "MATERIAL_GAS" }
+  ],
+  "attributes": [
+    { "name": "Position", "type": "vec3" },
+    { "name": "UV", "type": "vec2" },
+    { "name": "Normal", "type": "vec3" }
+  ],
+  "samplers": [
+    { "name": "AlbedoMap", "type": "2D" },
+    { "name": "NightMap", "type": "2D" },
+    {"name": "EmissiveMap", "type": "2D" },
+    { "name":"SpecularMap", "type": "2D" },
+    { "name": "FlowMap", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name":"ModelViewMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name":"ProjMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ViewNormalMat", "type": "mat3", "values": [1.0,0.0,0.0, 0.0,1.0,0.0, 0.0,0.0,1.0] },
+    { "name": "LightDir", "type": "vec3", "values": [1.0, 0.0, 0.0] },
+    {"name": "LightColor", "type": "vec3", "values": [1.0, 1.0, 1.0] },
+    { "name": "SS_GameTime", "type": "float","values": [0.0] }
+  ]
+}

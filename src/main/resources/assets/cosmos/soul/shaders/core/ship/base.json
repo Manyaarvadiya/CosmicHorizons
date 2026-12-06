@@ -1,0 +1,29 @@
+{
+  "debug": false,
+  "vertex": "cosmos:ship/base",
+  "fragment": "cosmos:ship/base",
+  "attributes": [
+    { "name": "Position", "type": "vec3" },
+    { "name": "UV","type": "vec2" },
+    { "name": "Normal", "type": "vec3" },
+    { "name": "Tangent", "type": "vec3" },
+    { "name": "Bitangent", "type": "vec3" },
+    { "name": "BoneID", "type": "ivec4" },
+    { "name": "BoneWeight","type": "vec4" }
+  ],
+  "samplers":[
+    { "name": "Albedo", "type": "2D" },
+    { "name": "Normal", "type": "2D" },
+    {"name": "Emissive", "type": "2D" }
+  ],
+  "uniforms": [
+    {"name": "ViewMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ModelMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "NormalMat", "type": "mat3", "values": [1.0,0.0,0.0, 0.0,1.0,0.0, 0.0,0.0,1.0] },
+    { "name": "LightPosition", "type": "vec3", "values": [1.0, 0.0, 0.0] },
+    { "name": "LightColor", "type": "vec3", "values": [1.0, 1.0, 1.0] },
+    { "name": "PlanetLook", "type": "float", "value": [0.0] },
+    { "name": "BoneTransforms", "type": "mat4_array", "count": 250 }
+  ]
+}

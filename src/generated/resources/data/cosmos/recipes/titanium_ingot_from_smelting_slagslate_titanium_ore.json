@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 400,
+  "experience": 2.0,
+  "group": "titanium",
+  "ingredient": {
+    "item": "cosmos:slagslate_titanium_ore"
+  },
+  "result": "cosmos:titanium_ingot"
+}

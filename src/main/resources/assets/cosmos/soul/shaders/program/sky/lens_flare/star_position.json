@@ -1,0 +1,11 @@
+{
+  "debug": false,
+  "fragment": "cosmos:sky/lens_flare/star_position",
+  "samplers":[
+    { "name": "Depth", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name": "StarWorldPos", "type": "vec3_array", "count": 8 },
+    { "name": "StarCount", "type": "int", "value": [0] }
+  ]
+}

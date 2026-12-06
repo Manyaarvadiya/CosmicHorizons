@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "cosmos:block/martian_dust",
+    "east": "cosmos:block/martian_dust",
+    "north": "cosmos:block/martian_dust",
+    "particle": "cosmos:block/martian_dust",
+    "south": "cosmos:block/martian_dust",
+    "up": "cosmos:block/martian_dust",
+    "west": "cosmos:block/martian_dust"
+  }
+}

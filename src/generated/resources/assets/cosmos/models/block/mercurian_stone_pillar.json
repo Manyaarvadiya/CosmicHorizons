@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "down": "cosmos:block/mercurian_stone_pillar_top",
+    "east": "cosmos:block/mercurian_stone_pillar_side",
+    "north": "cosmos:block/mercurian_stone_pillar_side",
+    "particle": "cosmos:block/mercurian_stone_pillar_top",
+    "south": "cosmos:block/mercurian_stone_pillar_side",
+    "up": "cosmos:block/mercurian_stone_pillar_top",
+    "west": "cosmos:block/mercurian_stone_pillar_side"
+  }
+}

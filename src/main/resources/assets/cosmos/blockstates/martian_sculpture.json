@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cosmos:block/martian_sculpture"
+    },
+    "facing=south": {
+      "model": "cosmos:block/martian_sculpture", "y": 180
+    },
+    "facing=west":  {
+      "model": "cosmos:block/martian_sculpture", "y": 270
+    },
+    "facing=east":  {
+      "model": "cosmos:block/martian_sculpture", "y": 90
+    }
+  }
+}

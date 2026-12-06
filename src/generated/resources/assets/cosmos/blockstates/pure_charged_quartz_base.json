@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "cosmos:block/pure_charged_quartz_base"
+    }
+  }
+}

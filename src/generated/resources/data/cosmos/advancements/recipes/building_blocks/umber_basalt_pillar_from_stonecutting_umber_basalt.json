@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "cosmos:umber_basalt_pillar_from_stonecutting_umber_basalt"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_umber_basalt": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:umber_basalt"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_umber_basalt",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cosmos:umber_basalt_pillar_from_stonecutting_umber_basalt"
+    ]
+  },
+  "sends_telemetry_event": false
+}

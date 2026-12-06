@@ -1,0 +1,19 @@
+{
+  "values": [
+    "cosmos:lunar_gold_ore",
+    "cosmos:basalt_gold_ore",
+    "cosmos:basalt_titanium_ore",
+    "cosmos:slagslate_titanium_ore",
+    "cosmos:umber_titanium_ore",
+    "cosmos:steel_block",
+    "cosmos:cut_steel_block",
+    "cosmos:folded_steel_block",
+    "cosmos:grooved_steel_block",
+    "cosmos:pitted_steel_block",
+    "cosmos:riveted_steel_block",
+    "cosmos:steel_scaffolding",
+    "cosmos:blastproof_glass",
+    "cosmos:graphite",
+    "cosmos:carbon"
+  ]
+}

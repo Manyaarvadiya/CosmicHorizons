@@ -1,0 +1,40 @@
+{
+  "space_music": {
+    "sounds": [
+      {
+        "name": "cosmos:stardust",
+        "stream": true,
+        "volume": 0.26,
+        "pitch": 0.9
+      },
+      {
+        "name": "cosmos:m_theory",
+        "stream": true,
+        "volume": 0.26,
+        "pitch": 0.8
+      },
+      {
+        "name": "cosmos:hypervoid",
+        "stream": true,
+        "volume": 0.26,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "panorama.cosmos": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "cosmos:panorama/cosmos",
+        "stream": true
+      }
+    ]
+  },
+  "storm_wind": {
+    "sounds": [
+      {
+        "name": "cosmos:fx/wind"
+      }
+    ]
+  }
+}

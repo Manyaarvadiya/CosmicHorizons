@@ -1,0 +1,18 @@
+{
+  "debug": false,
+  "fragment": "cosmos:visual/shadow/composite",
+  "samplers": [
+    { "name": "NormalSampler", "type": "sampler2D" },
+    { "name": "DepthSampler", "type": "sampler2D" },
+    { "name": "AlbedoSampler", "type": "sampler2D" },
+    { "name": "ShadowSampler", "type": "sampler2D" }
+  ],
+  "uniforms": [
+    {"name": "LightProjectionViewMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "LightDir", "type":"vec3", "value": [0, -1, 0] },
+    { "name": "LightColor", "type": "vec3", "value": [1, 1, 1] },
+    { "name": "CameraPositionFract", "type": "vec3", "value": [0, 0, 0] },
+    {"name": "Pixelation", "type": "float", "value": [16] },
+    { "name": "Blur", "type": "bool", "value":[true] }
+  ]
+}

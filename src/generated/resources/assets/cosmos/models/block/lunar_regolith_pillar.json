@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "down": "cosmos:block/lunar_regolith_pillar_top",
+    "east": "cosmos:block/lunar_regolith_pillar_side",
+    "north": "cosmos:block/lunar_regolith_pillar_side",
+    "particle": "cosmos:block/lunar_regolith_pillar_top",
+    "south": "cosmos:block/lunar_regolith_pillar_side",
+    "up": "cosmos:block/lunar_regolith_pillar_top",
+    "west": "cosmos:block/lunar_regolith_pillar_side"
+  }
+}

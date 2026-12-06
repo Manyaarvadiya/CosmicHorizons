@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=down,part=lower": {
+      "model": "cosmos:block/basalt_spike_down_upper_model"
+    },
+    "facing=down,part=single": {
+      "model": "cosmos:block/basalt_spike_down_single"
+    },
+    "facing=down,part=upper": {
+      "model": "cosmos:block/basalt_spike_down_lower_model"
+    },
+    "facing=up,part=lower": {
+      "model": "cosmos:block/basalt_spike_up_lower_model"
+    },
+    "facing=up,part=single": {
+      "model": "cosmos:block/basalt_spike_up_single"
+    },
+    "facing=up,part=upper": {
+      "model": "cosmos:block/basalt_spike_up_upper_model"
+    }
+  }
+}

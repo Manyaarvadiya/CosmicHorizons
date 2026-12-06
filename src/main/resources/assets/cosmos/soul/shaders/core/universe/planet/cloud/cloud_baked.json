@@ -1,0 +1,29 @@
+{
+  "debug": false,
+  "load": false,
+  "vertex": "cosmos:universe/planet/cloud/cloud",
+  "fragment": "cosmos:universe/planet/cloud/cloud",
+  "defines": [
+    { "flag": "CLOUD_BAKED", "value": 1 }
+  ],
+  "attributes": [
+    { "name": "Position", "type": "vec3" }
+  ],
+  "samplers": [
+    { "name": "CloudBake", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name": "ModelViewMat", "type":"mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type":"mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ViewNormalMat", "type": "mat3", "values": [1.0,0.0,0.0, 0.0,1.0,0.0, 0.0,0.0,1.0] },
+    { "name": "LightDir", "type": "vec3", "values": [1.0, 0.0, 0.0] },
+    { "name": "LightColor", "type": "vec3", "values": [1.0, 1.0, 1.0] },
+    { "name": "CloudColor", "type": "vec4", "values": [1.0, 1.0, 1.0, 0.68] },
+    { "name": "AmbientStrength", "type":"float", "values": [0.05] },
+    { "name": "Speed", "type": "float", "values": [0.05] },
+    { "name": "Density", "type": "float", "values": [0.535] },
+    { "name": "Morph", "type": "float", "values": [0.15] },
+    { "name": "AtlasFace", "type": "float", "values": [512.0] },
+    { "name": "SS_GameTime", "type": "float", "values": [0.0] }
+  ]
+}

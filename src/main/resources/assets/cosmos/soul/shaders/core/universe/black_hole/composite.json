@@ -1,0 +1,16 @@
+{
+  "debug": false,
+  "vertex": "cosmos:universe/black_hole/composite",
+  "fragment": "cosmos:universe/black_hole/composite",
+  "attributes": [
+    { "name": "Position", "type": "vec3" }
+  ],
+  "samplers": [
+    { "name":"Diffuse", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ScreenSize", "type": "vec2", "value": [1.0, 1.0] }
+  ]
+}

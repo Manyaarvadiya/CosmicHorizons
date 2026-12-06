@@ -1,0 +1,74 @@
+@mixin change_layout
+@priority 1000000
+@target_type CORE
+@target FRAGMENT
+
+@target_shader SHADER_INSTANCE:blit_screen.fsh
+@target_shader SHADER_INSTANCE:particle.fsh
+@target_shader SHADER_INSTANCE:position.fsh
+@target_shader SHADER_INSTANCE:position_color.fsh
+@target_shader SHADER_INSTANCE:position_color_lightmap.fsh
+@target_shader SHADER_INSTANCE:position_color_normal.fsh
+@target_shader SHADER_INSTANCE:position_color_tex.fsh
+@target_shader SHADER_INSTANCE:position_color_tex_lightmap.fsh
+@target_shader SHADER_INSTANCE:position_tex.fsh
+@target_shader SHADER_INSTANCE:position_tex_color.fsh
+@target_shader SHADER_INSTANCE:position_tex_color_normal.fsh
+@target_shader SHADER_INSTANCE:position_tex_lightmap_color.fsh
+@target_shader SHADER_INSTANCE:rendertype_armor_cutout_no_cull.fsh
+@target_shader SHADER_INSTANCE:rendertype_armor_entity_glint.fsh
+@target_shader SHADER_INSTANCE:rendertype_armor_glint.fsh
+@target_shader SHADER_INSTANCE:rendertype_beacon_beam.fsh
+@target_shader SHADER_INSTANCE:rendertype_crumbling.fsh
+@target_shader SHADER_INSTANCE:rendertype_cutout.fsh
+@target_shader SHADER_INSTANCE:rendertype_cutout_mipped.fsh
+@target_shader SHADER_INSTANCE:rendertype_end_gateway.fsh
+@target_shader SHADER_INSTANCE:rendertype_end_portal.fsh
+@target_shader SHADER_INSTANCE:rendertype_energy_swirl.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_alpha.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_cutout.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_cutout_no_cull.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_cutout_no_cull_z_offset.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_decal.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_glint.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_glint_direct.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_no_outline.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_shadow.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_smooth_cutout.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_solid.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_translucent.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_translucent_cull.fsh
+@target_shader SHADER_INSTANCE:rendertype_entity_translucent_emissive.fsh
+@target_shader SHADER_INSTANCE:rendertype_eyes.fsh
+@target_shader SHADER_INSTANCE:rendertype_glint.fsh
+@target_shader SHADER_INSTANCE:rendertype_glint_direct.fsh
+@target_shader SHADER_INSTANCE:rendertype_glint_translucent.fsh
+@target_shader SHADER_INSTANCE:rendertype_gui.fsh
+@target_shader SHADER_INSTANCE:rendertype_gui_ghost_recipe_overlay.fsh
+@target_shader SHADER_INSTANCE:rendertype_gui_overlay.fsh
+@target_shader SHADER_INSTANCE:rendertype_gui_text_highlight.fsh
+@target_shader SHADER_INSTANCE:rendertype_item_entity_translucent_cull.fsh
+@target_shader SHADER_INSTANCE:rendertype_leash.fsh
+@target_shader SHADER_INSTANCE:rendertype_lightning.fsh
+@target_shader SHADER_INSTANCE:rendertype_lines.fsh
+@target_shader SHADER_INSTANCE:rendertype_outline.fsh
+@target_shader SHADER_INSTANCE:rendertype_solid.fsh
+@target_shader SHADER_INSTANCE:rendertype_text.fsh
+@target_shader SHADER_INSTANCE:rendertype_text_background.fsh
+@target_shader SHADER_INSTANCE:rendertype_text_background_see_through.fsh
+@target_shader SHADER_INSTANCE:rendertype_text_intensity.fsh
+@target_shader SHADER_INSTANCE:rendertype_text_intensity_see_through.fsh
+@target_shader SHADER_INSTANCE:rendertype_text_see_through.fsh
+@target_shader SHADER_INSTANCE:rendertype_translucent.fsh
+@target_shader SHADER_INSTANCE:rendertype_translucent_moving_block.fsh
+@target_shader SHADER_INSTANCE:rendertype_translucent_no_crumbling.fsh
+@target_shader SHADER_INSTANCE:rendertype_tripwire.fsh
+@target_shader SHADER_INSTANCE:rendertype_water_mask.fsh
+
+@inject AFTER_OUTPUTS
+layout(location = 2) out vec4 fragBloom;
+@end
+
+@inject MAIN_START
+    fragBloom = vec4(0.0,0.0,0.0,1.0);
+@end

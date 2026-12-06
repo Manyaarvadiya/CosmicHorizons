@@ -1,0 +1,122 @@
+{
+  "title": "Cosmic Horizons",
+  "title_color": "0xD6D6D6",
+  "title_shadow_color": "0x404B56",
+  "background": "cosmic_horizons_bg",
+  "widgets": "cosmic_horizons_widgets",
+  "priority": 0,
+  "settings": {
+    "SpaceLight_Tab": {
+      "text": "Space Light",
+      "type": "tab",
+      "settings": {
+        "Space_Lighting": {
+          "text": "Space Light",
+          "type": "button_logic",
+          "default": false
+        },
+        "Shadow_Quality": {
+          "text": "Shadow Quality",
+          "type": "slider_options",
+          "default": "Medium",
+          "options": [
+            "Low",
+            "Medium",
+            "High",
+            "Ultra"
+          ]
+        },
+        "Colored_Lighting": {
+          "text": "Colored Lighting",
+          "type": "button_logic",
+          "default": true
+        },
+        "Shadow_Range": {
+          "text": "Shadow Range",
+          "type": "slider",
+          "default": 30,
+          "min": 15,
+          "max": 100,
+          "step": 5
+        },
+        "Entity_Shadows": {
+          "text": "Entity Shadows",
+          "type": "button_logic",
+          "default": true
+        },
+        "Pixelation": {
+          "text": "Pixelation",
+          "type": "slider_options",
+          "default": "Off",
+          "options": [
+            "Off",
+            "16X",
+            "32X",
+            "64X"
+          ]
+        },
+        "Blur": {
+          "text": "Blur",
+          "type": "button_logic",
+          "default": true
+        }
+      }
+    },
+    "Lens_Flare": {
+      "text": "Lens Flare",
+      "type": "button_logic",
+      "default": true
+    },
+    "Weather_Tab": {
+      "text": "Weather",
+      "type": "tab",
+      "settings": {
+        "Aurora": {
+          "text": "Aurora",
+          "type": "button_logic",
+          "default": true
+        },
+        "Aurora_Count": {
+          "text": "Aurora Count",
+          "type": "slider_options",
+          "default": "High",
+          "options": [
+            "Low",
+            "Medium",
+            "High"
+          ]
+        },
+        "Meteor_Tails": {
+          "text": "Meteor Tails",
+          "type": "button_logic",
+          "default": true
+        },
+        "Tornado_Shape": {
+          "text": "Tornado Shape",
+          "type": "slider_options",
+          "default": "Normal",
+          "options": [
+            "Normal",
+            "Cubical"
+          ]
+        }
+      }
+    },
+    "Sky_Tab": {
+      "text": "Sky",
+      "type": "tab",
+      "settings": {
+        "Custom_Skybox": {
+          "text": "Custom Skybox",
+          "type": "button_logic",
+          "default": true
+        },
+        "Custom_Atmosphere": {
+          "text": "Custom Atmosphere",
+          "type": "button_logic",
+          "default": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "debug": false,
+  "vertex": "cosmos:universe/skybox/meteor_shower",
+  "fragment": "cosmos:universe/skybox/meteor_shower",
+  "attributes": [
+    { "name": "Position", "type": "vec3" },
+    { "name":"UV", "type": "vec2" }
+  ],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "Alpha", "type": "float", "value": [1.0] }
+  ]
+}

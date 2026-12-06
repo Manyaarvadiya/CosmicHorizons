@@ -1,0 +1,45 @@
+# Enable attributes (UV used as mask)
+~UV
+
+begin(TRIANGLES)
+
+for (i = 0.0; i < 360.0; i = i + 30) {
+    for (j = 0.0; j < 180.0; j = j + 30) {
+        i0 = i
+        i1 = i + 30
+        j0 = j
+        j1 = j + 30
+
+        ri0 = radians(i0)
+        ri1 = radians(i1)
+        rj0 = radians(j0)
+        rj1 = radians(j1)
+
+        # sphere of radius 0.5
+
+        x1 = sin(ri0) * sin(rj0) * 0.5
+        y1 = cos(rj0) * 0.5
+        z1 = cos(ri0) * sin(rj0) * 0.5
+        x2 = sin(ri0) * sin(rj1) * 0.5
+        y2 = cos(rj1) * 0.5
+        z2 = cos(ri0) * sin(rj1) * 0.5
+        x3 = sin(ri1) * sin(rj1) * 0.5
+        y3 = cos(rj1) * 0.5
+        z3 = cos(ri1) * sin(rj1) * 0.5
+        x4 = sin(ri1) * sin(rj0) * 0.5
+        y4 = cos(rj0) * 0.5
+        z4 = cos(ri1) * sin(rj0) * 0.5
+
+        # Triangle 1: (A=v1, B=v2, C=v3)
+
+        Vertex(x1, y1, z1) UV(0.0, 0.0)
+        Vertex(x2, y2, z2) UV(1.0, 0.0)
+        Vertex(x3, y3, z3) UV(0.0, 0.0)
+
+        # Triangle 2: (A=v1, C=v3, D=v4)
+
+        Vertex(x1, y1, z1) UV(0.0, 0.0)
+        Vertex(x3, y3, z3) UV(0.0, 0.0)
+        Vertex(x4, y4, z4) UV(1.0, 0.0)
+    }
+}

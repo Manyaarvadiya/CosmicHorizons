@@ -1,0 +1,13 @@
+{
+  "debug": false,
+  "fragment": "cosmos:sky/skybox/galaxy",
+  "samplers": [],
+  "uniforms": [
+    { "name": "Seed", "type":"float", "value": [0.0] },
+    { "name": "CoreColor", "type": "vec3", "value":[1.0, 0.98, 0.9] },
+    { "name": "MiddleColor", "type": "vec3", "value":[0.74, 0.65, 0.8] },
+    { "name": "EdgeColor", "type": "vec3", "value": [0.25, 0.35, 0.6] },
+    { "name": "Distance", "type": "float", "value":[0.47] },
+    { "name": "Custom", "type": "bool", "value": [false] }
+  ]
+}

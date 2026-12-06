@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "down": "cosmos:block/chiseled_blisterstone_top",
+    "east": "cosmos:block/chiseled_blisterstone_side",
+    "north": "cosmos:block/chiseled_blisterstone_side",
+    "particle": "cosmos:block/chiseled_blisterstone_top",
+    "south": "cosmos:block/chiseled_blisterstone_side",
+    "up": "cosmos:block/chiseled_blisterstone_top",
+    "west": "cosmos:block/chiseled_blisterstone_side"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "down": "cosmos:block/steel_block",
+    "east": "cosmos:block/grooved_steel_block",
+    "north": "cosmos:block/grooved_steel_block",
+    "particle": "cosmos:block/steel_block",
+    "south": "cosmos:block/grooved_steel_block",
+    "up": "cosmos:block/steel_block",
+    "west": "cosmos:block/grooved_steel_block"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_slagslate_tiles": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:slagslate_tiles"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "cosmos:slagslate_from_stonecutting_slagslate_tiles"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_slagslate_tiles",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cosmos:slagslate_from_stonecutting_slagslate_tiles"
+    ]
+  },
+  "sends_telemetry_event": false
+}

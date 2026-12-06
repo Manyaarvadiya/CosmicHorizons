@@ -1,0 +1,9 @@
+{
+  "fragment": "cosmos:sky/fog/ambient",
+  "samplers": [
+    {"name": "AtmosphereSampler", "type": "sampler2D" }
+  ],
+  "uniforms": [
+    { "name": "AmbientFade", "type": "float", "value": [1] }
+  ]
+}

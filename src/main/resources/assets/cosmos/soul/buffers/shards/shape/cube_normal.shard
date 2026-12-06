@@ -1,0 +1,56 @@
+# Enable attributes
+~UV
+~Normal(Flat)
+
+begin(TRIANGLES)
+
+# Cube size
+s = 0.5
+
+# +Z (Front)
+Vertex(-s, -s,  s) UV(0.0, 0.0)
+Vertex( s, -s,  s) UV(1.0, 0.0)
+Vertex( s,  s,  s) UV(1.0, 1.0)
+Vertex(-s, -s,  s) UV(0.0, 0.0)
+Vertex( s,  s,  s) UV(1.0, 1.0)
+Vertex(-s,  s,  s) UV(0.0, 1.0)
+
+# -Z (Back)
+Vertex( s, -s, -s) UV(0.0, 0.0)
+Vertex(-s, -s, -s) UV(1.0, 0.0)
+Vertex(-s,  s, -s) UV(1.0, 1.0)
+Vertex( s, -s, -s) UV(0.0, 0.0)
+Vertex(-s,  s, -s) UV(1.0, 1.0)
+Vertex( s,  s, -s) UV(0.0, 1.0)
+
+# +X (Right)
+Vertex( s, -s,  s) UV(0.0, 0.0)
+Vertex( s, -s, -s) UV(1.0, 0.0)
+Vertex( s,  s, -s) UV(1.0, 1.0)
+Vertex( s, -s,  s) UV(0.0, 0.0)
+Vertex( s,  s, -s) UV(1.0, 1.0)
+Vertex( s,  s,  s) UV(0.0, 1.0)
+
+# -X (Left)
+Vertex(-s, -s, -s) UV(0.0, 0.0)
+Vertex(-s, -s,  s) UV(1.0, 0.0)
+Vertex(-s,  s,  s) UV(1.0, 1.0)
+Vertex(-s, -s, -s) UV(0.0, 0.0)
+Vertex(-s,  s,  s) UV(1.0, 1.0)
+Vertex(-s,  s, -s) UV(0.0, 1.0)
+
+# +Y (Top)
+Vertex(-s,  s,  s) UV(0.0, 0.0)
+Vertex( s,  s,  s) UV(1.0, 0.0)
+Vertex( s,  s, -s) UV(1.0, 1.0)
+Vertex(-s,  s,  s) UV(0.0, 0.0)
+Vertex( s,  s, -s) UV(1.0, 1.0)
+Vertex(-s,  s, -s) UV(0.0, 1.0)
+
+# -Y (Bottom)
+Vertex(-s, -s, -s) UV(0.0, 0.0)
+Vertex( s, -s, -s) UV(1.0, 0.0)
+Vertex( s, -s,  s) UV(1.0, 1.0)
+Vertex(-s, -s, -s) UV(0.0, 0.0)
+Vertex( s, -s,  s) UV(1.0, 1.0)
+Vertex(-s, -s,  s) UV(0.0, 1.0)

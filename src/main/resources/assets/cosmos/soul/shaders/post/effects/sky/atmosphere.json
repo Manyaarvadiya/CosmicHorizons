@@ -1,0 +1,47 @@
+{
+  "priority": 0,
+  "fragments": [
+    {
+      "name": "lut",
+      "shader": "cosmos:sky/lut",
+      "fbo": "cosmos:atmosphere_lut",
+      "size": { "width": 256, "height": 6 },
+      "blendMode": "NONE",
+      "uniforms": [
+        { "name": "NightColor", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+        {"name": "GlowColor", "type": "vec3","values": [0.1, 0.15, 2.0] },
+        { "name":"HazeColor", "type": "vec3", "values": [0.3, 0.42, 0.95] },
+        { "name": "DayColor", "type": "vec3", "values": [0.65, 0.4, 0.2] },
+        { "name": "Density", "type": "float", "values": [1.5] }
+      ]
+    },
+    {
+      "name": "atmosphere",
+      "shader": "cosmos:sky/atmosphere",
+      "fbo": "cosmos:atmosphere",
+      "size": { "width": 192, "height": 108 },
+      "blendMode": "NONE",
+      "samplers": [
+        { "name": "LUT", "source": "lut", "type": "color" }
+      ]
+    },
+    {
+      "name": "fog_terrain",
+      "shader": "cosmos:sky/fog/terrain",
+      "writeToMinecraft": true,
+      "samplers": [
+        { "name": "AtmosphereSampler", "source": "atmosphere", "type": "color" },
+        { "name": "DepthSampler", "source": "minecraft","type": "depth" }
+      ]
+    },
+    {
+      "name": "fog_ambient",
+      "shader": "cosmos:sky/fog/ambient",
+      "writeToMinecraft": true,
+      "blendMode": "ADD",
+      "samplers": [
+        { "name": "AtmosphereSampler", "source": "atmosphere", "type": "color" }
+      ]
+    }
+  ]
+}

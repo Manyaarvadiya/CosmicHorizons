@@ -1,0 +1,11 @@
+{
+  "debug":false,
+  "fragment": "cosmos:visual/vignette",
+  "samplers": [],
+  "uniforms": [
+    { "name": "SS_ScreenDimensions", "type": "vec2", "value": [0, 0] },
+    { "name": "Gradient", "type": "float", "value": [0] },
+    {"name": "Size","type": "float", "value": [50] },
+    { "name": "Softness", "type": "float", "value": [0.65] }
+  ]
+}

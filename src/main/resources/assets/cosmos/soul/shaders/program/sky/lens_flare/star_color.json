@@ -1,0 +1,12 @@
+{
+  "debug": false,
+  "fragment": "cosmos:sky/lens_flare/star_color",
+  "samplers": [
+    { "name": "Gradient", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name": "StarColor_Temp", "type": "vec4_array", "count": 8 },
+    { "name": "StarCount", "type": "int", "value": [0] },
+    { "name": "Enabled", "type": "bool", "value": [false] }
+  ]
+}

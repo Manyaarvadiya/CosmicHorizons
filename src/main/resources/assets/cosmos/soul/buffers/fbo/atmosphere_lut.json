@@ -1,0 +1,29 @@
+{
+  "width": 256,
+  "height": 6,
+  "auto_clear": false,
+  "clear_buffers": {
+    "color": true,
+    "depth": true,
+    "stencil": true
+  },
+  "clear_color": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "clear_depth": 1.0,
+  "clear_stencil": 0,
+  "color_attachments": [
+    {
+      "preset": "rgb16f",
+      "min_filter": "Linear",
+      "mag_filter": "Linear",
+      "wrap_s": "ClampToEdge",
+      "wrap_t": "ClampToEdge",
+      "auto_clear": false,
+      "index": 0
+    }
+  ]
+}

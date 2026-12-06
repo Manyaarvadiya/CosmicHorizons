@@ -1,0 +1,13 @@
+{
+  "debug": false,
+  "fragment": "cosmos:planet/cloud_bake",
+  "samplers": [
+    { "name": "CloudLattice", "type": "sampler2D" }
+  ],
+  "uniforms": [
+    { "name": "Size", "type": "float", "value": [0.25] },
+    { "name": "Wind", "type": "float", "value": [0.2] },
+    { "name": "FacePx", "type": "float", "value": [128.0] },
+    { "name": "KeyframeIndex", "type": "float", "value": [0.0] }
+  ]
+}

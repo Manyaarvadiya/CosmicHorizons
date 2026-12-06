@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "cosmos:block/chiseled_breccia",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "cosmos:block/chiseled_breccia",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "cosmos:block/chiseled_breccia"
+    },
+    "facing=west": {
+      "model": "cosmos:block/chiseled_breccia",
+      "y": 90
+    }
+  }
+}

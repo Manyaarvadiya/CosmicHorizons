@@ -1,0 +1,33 @@
+{
+  "debug": false,
+  "vertex": "cosmos:weather/aurora",
+  "fragment": "cosmos:weather/aurora",
+  "attributes": [
+    { "name": "Position", "type": "vec3" }
+  ],
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "Field", "type": "vec3", "values": [1500.0, 40.0, 0.004] },
+    { "name": "Size", "type": "vec2", "values": [360.0, 30.0] },
+    { "name": "FadeRange", "type": "vec2", "values": [1000.0, 2000.0] },
+    { "name": "Altitude", "type": "float", "values": [600.0] },
+    { "name": "CurtainShape", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name": "CurtainPlace", "type": "vec3", "values":[0.0, 0.0, 0.0] },
+    { "name": "CurtainAxis", "type": "vec3", "values": [1.0, 0.0, 0.0] },
+    { "name": "CurtainWave", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name": "CurtainPhaseA", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name":"CurtainPhaseB", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name":"CurtainPhaseC", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name":"CurtainPulse", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name": "RayPhase", "type": "vec2", "values": [0.0, 0.0] },
+    { "name":"CellPhase", "type": "float", "values": [0.0] },
+    { "name": "TopColor", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    {"name": "UpperColor", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name": "MidColor", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name": "BottomColor", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name": "Gradient", "type": "float","values": [0.0] },
+    { "name": "Blend", "type": "float", "values": [1.0] }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+	"format_version": "1.21.11",
+	"credit": "Made by PacificCyan",
+	"render_type": "minecraft:translucent",
+	"texture_size": [32, 32],
+	"textures": {
+		"1": "cosmos:block/pure_charged_quartz_fragment",
+		"particle": "cosmos:block/pure_charged_quartz_fragment"
+	},
+	"elements": [
+		{
+			"from": [4, 0, 4],
+			"to": [12, 16, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
+			"faces": {
+				"north": {"uv": [0, 0, 8, 16], "texture": "#1"},
+				"east": {"uv": [0, 0, 8, 16], "texture": "#1"},
+				"south": {"uv": [0, 0, 8, 16], "texture": "#1"},
+				"west": {"uv": [0, 0, 8, 16], "texture": "#1"},
+				"up": {"uv": [16, 8, 8, 0], "texture": "#1"},
+				"down": {"uv": [16, 8, 8, 16], "texture": "#1"}
+			}
+		}
+	]
+}

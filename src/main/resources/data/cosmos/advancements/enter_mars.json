@@ -1,0 +1,32 @@
+{
+  "parent": "cosmos:enter_space",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "to": "cosmos:mars"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.cosmos.enter_mars.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "cosmos:martian_stone"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.cosmos.enter_mars"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

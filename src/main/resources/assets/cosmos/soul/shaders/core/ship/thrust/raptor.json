@@ -1,0 +1,33 @@
+{
+  "debug": false,
+  "vertex": "cosmos:common/vertex/local_ray",
+  "fragment": "cosmos:ship/thrust/thrust",
+  "defines": [
+    {"flag": "RAPTOR" }
+  ],
+  "attributes": [
+    { "name": "Position","type": "vec3" }
+  ],
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat","type": "mat4", "value":[1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "InvModelViewMat", "type":"mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "Power", "type": "float", "value": [0.0] },
+    { "name": "Brightness", "type": "float", "value": [1.0] },
+    { "name": "CoreColor", "type": "vec3", "value": [0.0, 0.0, 0.0] },
+    { "name": "PlumeColor", "type": "vec3", "value": [0.0, 0.0, 0.0] },
+    { "name": "ShockColor", "type": "vec3","value": [0.0, 0.0, 0.0] },
+    {"name": "Bend", "type": "vec3", "value": [0.0, 0.0, 0.0] },
+    {"name": "Shrink", "type": "vec3", "value": [1.0, 1.0, 1.0] },
+    { "name": "Fit", "type": "float", "value": [1.0] },
+    { "name": "Top", "type": "float", "value":[1000.0] },
+    { "name": "Widen", "type": "float", "value":[1.0] },
+    { "name": "Contact", "type": "float", "value": [0.0] },
+    { "name": "Cushion", "type": "float", "value": [1.0] },
+    { "name": "Stagnate", "type": "float", "value": [0.0] },
+    { "name": "SurfaceNormal", "type": "vec3", "value":[0.0, 1.0, 0.0] },
+    { "name": "SurfacePoint", "type": "vec3", "value": [0.0, 0.0, 0.0] },
+    { "name": "SS_GameTime", "type": "float", "values": [0.1] }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "window_sized": true,
+  "auto_clear": false,
+  "clear_buffers": {
+    "color": true,
+    "depth": false,
+    "stencil": false
+  },
+  "clear_color": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "clear_depth": 1.0,
+  "clear_stencil": 0,
+  "color_attachments": [
+    {
+      "preset": "rgb8",
+      "min_filter": "Nearest",
+      "mag_filter": "Nearest",
+      "wrap_s": "ClampToEdge",
+      "wrap_t": "ClampToEdge",
+      "auto_clear": true,
+      "index": 0
+    }
+  ]
+}

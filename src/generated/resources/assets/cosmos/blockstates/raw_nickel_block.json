@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "cosmos:block/raw_nickel_block"
+    }
+  }
+}

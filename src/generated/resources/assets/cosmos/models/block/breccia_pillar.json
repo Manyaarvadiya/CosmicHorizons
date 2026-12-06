@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "down": "cosmos:block/breccia_pillar_top",
+    "east": "cosmos:block/breccia_pillar_side",
+    "north": "cosmos:block/breccia_pillar_side",
+    "particle": "cosmos:block/breccia_pillar_top",
+    "south": "cosmos:block/breccia_pillar_side",
+    "up": "cosmos:block/breccia_pillar_top",
+    "west": "cosmos:block/breccia_pillar_side"
+  }
+}

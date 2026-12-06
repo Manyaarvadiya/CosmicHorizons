@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_breccia_pillar": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:breccia_pillar"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "cosmos:chiseled_breccia_from_stonecutting_breccia_pillar"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_breccia_pillar",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cosmos:chiseled_breccia_from_stonecutting_breccia_pillar"
+    ]
+  },
+  "sends_telemetry_event": false
+}

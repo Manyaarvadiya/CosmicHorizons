@@ -1,0 +1,16 @@
+{
+  "debug": false,
+  "vertex": "cosmos:common/default",
+  "fragment": "cosmos:common/default",
+  "attributes": [
+    { "name": "Position", "type": "vec3" },
+    {"name": "UV", "type": "vec2" }
+  ],
+  "samplers": [
+    { "name": "Albedo","type": "2D" }
+  ],
+  "uniforms": [
+    {"name": "ModelViewMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] }
+  ]
+}

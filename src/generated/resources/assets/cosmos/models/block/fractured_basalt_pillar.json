@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "down": "cosmos:block/fractured_basalt_pillar_top",
+    "east": "cosmos:block/fractured_basalt_pillar_side",
+    "north": "cosmos:block/fractured_basalt_pillar_side",
+    "particle": "cosmos:block/fractured_basalt_pillar_top",
+    "south": "cosmos:block/fractured_basalt_pillar_side",
+    "up": "cosmos:block/fractured_basalt_pillar_top",
+    "west": "cosmos:block/fractured_basalt_pillar_side"
+  }
+}

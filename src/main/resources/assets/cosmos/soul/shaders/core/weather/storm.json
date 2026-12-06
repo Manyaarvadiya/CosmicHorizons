@@ -1,0 +1,42 @@
+{
+  "debug": false,
+  "vertex": "cosmos:weather/storm",
+  "fragment": "cosmos:weather/storm",
+  "attributes": [
+    { "name": "Position", "type": "vec3" },
+    { "name": "UV", "type": "vec2" },
+    { "name": "Normal", "type":"vec3" }
+  ],
+  "samplers":[
+    { "name": "Noise", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name": "ModelMat", "type":"mat4", "values":[1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ViewMat", "type": "mat4", "values":[1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "values":[1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "NormalMat", "type": "mat3", "values": [1.0,0.0,0.0, 0.0,1.0,0.0, 0.0,0.0,1.0] },
+    { "name": "Layer", "type": "bool", "values": [false] },
+    { "name": "Squared", "type": "bool", "values": [false] },
+    { "name": "Reach", "type": "float", "values": [1.0] },
+    { "name": "Thin", "type": "float", "values": [1.0] },
+    { "name": "Foot", "type": "float", "values": [0.42] },
+    { "name": "Spin", "type": "float", "values": [0.0] },
+    { "name": "Sink", "type": "float", "values": [0.0] },
+    { "name": "Dust", "type": "float", "values": [1.0] },
+    { "name": "Appear", "type": "float", "values": [1.0] },
+    {"name": "Sky", "type": "vec3", "values": [0.5, 0.6, 0.8] },
+    { "name": "Churn", "type": "float", "values": [1.0] },
+    { "name": "Strike", "type": "float", "values": [0.0] },
+    { "name":"Seed", "type": "float", "values": [0.0] },
+    { "name": "Lean", "type": "vec3", "values": [0.0, 0.0, 0.0] },
+    { "name": "ModelBottom", "type": "float", "values": [0.0] },
+    { "name": "ModelTop", "type": "float", "values": [2.0131] },
+    { "name": "LightDir", "type": "vec3", "values":[0.0, -1.0, 0.0] },
+    { "name": "LightColor", "type": "vec3", "values": [1.0, 1.0, 1.0] },
+    { "name": "BaseColor", "type": "vec3", "values": [1.0, 1.0, 1.0] },
+    { "name": "Alpha", "type": "float", "values": [1.0] },
+    {"name": "FlashChance", "type": "float", "values": [0.0] },
+    { "name": "FlashColor", "type": "vec3", "values": [1.0, 1.0, 1.0] },
+    { "name": "Ground", "type":"vec3", "values": [0.34, 0.29, 0.24] }
+  ]
+}

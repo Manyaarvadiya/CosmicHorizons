@@ -1,0 +1,32 @@
+{
+  "parent": "cosmos:enter_space",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "to": "cosmos:moon"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.cosmos.enter_moon.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "cosmos:lunar_stone"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.cosmos.enter_moon"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

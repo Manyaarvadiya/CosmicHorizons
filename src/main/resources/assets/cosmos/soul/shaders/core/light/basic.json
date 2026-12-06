@@ -1,0 +1,17 @@
+{
+  "debug": false,
+  "vertex": "cosmos:light/basic",
+  "fragment": "cosmos:light/basic",
+  "attributes": [
+    { "name":"Position", "type":"vec3" },
+    { "name": "UV", "type": "vec2" },
+    { "name": "Normal", "type": "vec3" }
+  ],
+  "samplers": [
+    { "name": "Albedo", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name": "ModelMat", "type": "mat4", "values": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "NormalMat", "type": "mat3", "values": [1.0,0.0,0.0, 0.0,1.0,0.0, 0.0,0.0,1.0] }
+  ]
+}

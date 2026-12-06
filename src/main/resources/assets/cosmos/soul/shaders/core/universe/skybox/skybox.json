@@ -1,0 +1,19 @@
+{
+  "debug": false,
+  "vertex": "cosmos:universe/skybox/skybox",
+  "fragment": "cosmos:universe/skybox/skybox",
+  "attributes": [
+    { "name": "Position", "type":"vec3" },
+    { "name": "UV", "type":"vec2" }
+  ],
+  "samplers": [
+    { "name":"Skybox", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name":"ProjMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "FarPlane", "type":"float", "value": [1.0] },
+    { "name": "SunGazeTime", "type": "float", "value": [1.0] },
+    { "name": "Alpha", "type": "float", "value": [1.0] }
+  ]
+}

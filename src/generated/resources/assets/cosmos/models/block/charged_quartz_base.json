@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "down": "cosmos:block/charged_quartz_base_bottom",
+    "east": "cosmos:block/charged_quartz_base_side",
+    "north": "cosmos:block/charged_quartz_base_side",
+    "particle": "cosmos:block/charged_quartz_base_top",
+    "south": "cosmos:block/charged_quartz_base_side",
+    "up": "cosmos:block/charged_quartz_base_top",
+    "west": "cosmos:block/charged_quartz_base_side"
+  }
+}

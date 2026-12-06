@@ -1,0 +1,38 @@
+{
+  "parent": "cosmos:root",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:steel_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.cosmos.obtain_steel.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "cosmos:steel_ingot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.cosmos.obtain_steel"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

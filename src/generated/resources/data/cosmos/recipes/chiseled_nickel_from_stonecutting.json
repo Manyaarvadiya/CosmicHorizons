@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 8,
+  "ingredient": {
+    "item": "cosmos:nickel_block"
+  },
+  "result": "cosmos:chiseled_nickel"
+}

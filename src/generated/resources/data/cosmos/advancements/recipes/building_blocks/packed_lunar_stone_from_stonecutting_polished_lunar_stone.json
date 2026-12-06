@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_polished_lunar_stone": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:polished_lunar_stone"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "cosmos:packed_lunar_stone_from_stonecutting_polished_lunar_stone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_polished_lunar_stone",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cosmos:packed_lunar_stone_from_stonecutting_polished_lunar_stone"
+    ]
+  },
+  "sends_telemetry_event": false
+}

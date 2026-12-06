@@ -1,0 +1,17 @@
+{
+  "fragment":"cosmos:sky/fog/terrain",
+  "samplers": [
+    { "name": "DepthSampler", "type": "sampler2D" },
+    { "name": "AtmosphereSampler", "type": "sampler2D" }
+  ],
+  "uniforms": [
+    { "name": "UnprojectX", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectY", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectZ", "type": "vec3","value": [0, 0, 0] },
+    {"name": "UnprojectW", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectDenom", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectDenomW", "type": "float", "value": [1] },
+    { "name": "FogParams", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "DepthCull", "type": "vec3", "value": [0, 0, 0] }
+  ]
+}

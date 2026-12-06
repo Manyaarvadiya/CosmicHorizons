@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="CC-BY-NC-SA 4.0"
+
+[[mods]]
+modId="cosmos"
+version="0.1.0.3"
+displayName="Cosmic Horizons"
+displayURL="https://discord.gg/XgRm5YefPk"
+logoFile="logo.png"
+credits="GHO__ST"
+authors="GHO__ST"
+description="A Beautifully Crafted Space Mod Bringing 3D Explorable Space"
+
+[[dependencies.cosmos]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1]"
+    ordering="AFTER"
+    side="BOTH"

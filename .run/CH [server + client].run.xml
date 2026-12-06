@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="CH [server + client]" type="CompoundRunConfigurationType">
+    <toRun type="GradleRunConfiguration" name="CH [runServer]" />
+    <toRun type="GradleRunConfiguration" name="CH [runClient]" />
+    <method v="2" />
+  </configuration>
+</component>

@@ -1,0 +1,9 @@
+# Enable attributes
+~UV
+
+begin(TRIANGLE_STRIP)
+
+Vertex(-1.0, -1.0, 0.0) UV(0.0, 0.0)
+Vertex( 1.0, -1.0, 0.0) UV(1.0, 0.0)
+Vertex(-1.0,  1.0, 0.0) UV(0.0, 1.0)
+Vertex( 1.0,  1.0, 0.0) UV(1.0, 1.0)

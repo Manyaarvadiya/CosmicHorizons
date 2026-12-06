@@ -1,0 +1,52 @@
+begin(TRIANGLES)
+
+# Cube size
+s = 0.5
+
+# +Z (Front)  flipped
+Vertex(-s, -s,  s)
+Vertex( s,  s,  s)
+Vertex( s, -s,  s)
+Vertex(-s, -s,  s)
+Vertex(-s,  s,  s)
+Vertex( s,  s,  s)
+
+# -Z (Back)  flipped
+Vertex( s, -s, -s)
+Vertex(-s,  s, -s)
+Vertex(-s, -s, -s)
+Vertex( s, -s, -s)
+Vertex( s,  s, -s)
+Vertex(-s,  s, -s)
+
+# +X (Right)  flipped
+Vertex( s, -s,  s)
+Vertex( s,  s, -s)
+Vertex( s, -s, -s)
+Vertex( s, -s,  s)
+Vertex( s,  s,  s)
+Vertex( s,  s, -s)
+
+# -X (Left)  flipped
+Vertex(-s, -s, -s)
+Vertex(-s,  s,  s)
+Vertex(-s, -s,  s)
+Vertex(-s, -s, -s)
+Vertex(-s,  s, -s)
+Vertex(-s,  s,  s)
+
+# +Y (Top)  flipped
+Vertex(-s,  s,  s)
+Vertex( s,  s, -s)
+Vertex( s,  s,  s)
+Vertex(-s,  s,  s)
+Vertex(-s,  s, -s)
+Vertex( s,  s, -s)
+
+# -Y (Bottom)  flipped
+Vertex(-s, -s, -s)
+Vertex( s, -s,  s)
+Vertex( s, -s, -s)
+Vertex(-s, -s, -s)
+Vertex(-s, -s,  s)
+Vertex( s, -s,  s)

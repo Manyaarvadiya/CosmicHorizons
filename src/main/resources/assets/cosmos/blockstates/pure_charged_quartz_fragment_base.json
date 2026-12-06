@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "position=center": {
+      "model": "cosmos:block/pure_charged_quartz_fragment_base_center"
+    },
+
+    "position=north_west": {
+      "model": "cosmos:block/pure_charged_quartz_fragment_base_corner",
+      "y": 90
+    },
+
+    "position=north_east": {
+      "model": "cosmos:block/pure_charged_quartz_fragment_base_corner",
+      "y": 180
+    },
+
+    "position=south_east": {
+      "model": "cosmos:block/pure_charged_quartz_fragment_base_corner",
+      "y": 270
+    },
+
+    "position=south_west": {
+      "model": "cosmos:block/pure_charged_quartz_fragment_base_corner"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "cosmos:throw_steel_ball",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cosmos:blackhole_grenade"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.cosmos.blackhole_grenade.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "cosmos:blackhole_grenade"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.cosmos.blackhole_grenade"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

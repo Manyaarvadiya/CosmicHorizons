@@ -1,0 +1,40 @@
+{
+  "debug": false,
+  "vertex": "cosmos:common/vertex/local_ray",
+  "fragment": "cosmos:ship/thrust/splash",
+  "defines": [],
+  "attributes": [
+    { "name": "Position", "type": "vec3" }
+  ],
+  "samplers": [],
+  "uniforms": [
+    { "name":"ModelViewMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    {"name": "ProjMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name":"InvModelViewMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "Strength", "type": "float", "value": [0.0] },
+    { "name": "Brightness", "type":"float", "value": [1.0] },
+    { "name": "Radius", "type": "float", "value": [1.0] },
+    { "name": "Height", "type": "float", "value": [0.3] },
+    { "name": "Skew", "type": "vec3", "value": [0.0, 0.0, 0.0] },
+    { "name": "ReachA", "type": "vec3", "value": [1.0, 1.0, 1.0] },
+    { "name": "ReachB","type": "vec3", "value": [1.0, 1.0, 1.0] },
+    { "name": "ReachC", "type": "vec3", "value": [1.0, 1.0, 1.0] },
+    {"name": "CoreColor", "type": "vec3", "value": [0.0, 0.0, 0.0] },
+    { "name":"PlumeColor", "type":"vec3", "value": [0.0, 0.0, 0.0] },
+    { "name": "ShockColor", "type": "vec3", "value": [0.0, 0.0, 0.0] },
+    { "name": "Size", "type": "vec3", "value": [1.0, 1.0, 1.0] },
+    { "name": "SS_GameTime", "type":"float", "values": [0.1] }
+  ],
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "ProjMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "InvModelViewMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "Progress", "type": "float", "value": [0.0] },
+    { "name": "Radius", "type": "float", "value":[1.0] },
+    { "name": "Tube", "type": "float", "value": [0.1] },
+    { "name": "RingColor", "type":"vec3", "value": [0.0, 0.0, 0.0] },
+    { "name": "CoreColor", "type": "vec3", "value": [0.0, 0.0, 0.0] },
+    { "name": "Size", "type": "vec3", "value": [1.0, 1.0, 1.0] }
+  ]
+}

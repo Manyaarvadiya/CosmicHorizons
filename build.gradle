@@ -1,0 +1,125 @@
+plugins {
+    id 'eclipse'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+version = '0.1.0.3'
+group = 'net.distant.cosmos'
+archivesBaseName = 'CosmicHorizons'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+sourceSets.main.resources.srcDirs += 'src/generated/resources'
+
+jarJar.enable()
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    copyIdeResources = true
+
+    runs {
+        client {
+
+        }
+
+        server {
+
+        }
+
+        data {
+            workingDirectory project.file('run')
+            args '--mod', 'cosmos', '--all',
+                    '--output', file('src/generated/resources/'),
+                    '--existing', file('src/main/resources/')
+            mods { cosmos { source sourceSets.main } }
+        }
+
+        configureEach {
+            workingDirectory project.file('run')
+
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            mods {
+                cosmos {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir {
+        dirs 'libs'
+    }
+    mavenCentral()
+    maven { url = "https://api.modrinth.com/maven" }
+    maven {
+        name "createmod maven"
+        url "https://maven.createmod.net/"
+    }
+    maven {
+        url "https://cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, 'mixins.cosmos.refmap.json'
+    config 'mixins.cosmos.json'
+
+    debug.verbose = true
+    debug.export = true
+    dumpTargetOnFailure = true
+}
+
+jar {
+    dependsOn compileJava
+    archiveClassifier = 'slim'
+}
+
+tasks.named('jarJar') {
+    archiveClassifier = ''
+    finalizedBy 'reobfJarJar'
+}
+
+reobf {
+    jarJar { }
+}
+
+tasks.named('build') {
+    dependsOn 'jarJar'
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+
+    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+
+    implementation fg.deobf("net.soul.shade:SoulShade-Forge-1.0.0:1.0.0")
+
+    jarJar(group: 'net.soul.shade', name: 'SoulShade-Forge-1.0.0', version: '[1.0.0]') {
+        jarJar.pin(it, '1.0.0')
+    }
+
+    implementation fg.deobf("net.cosmos.spheromatic:CH-Spheromatic-0.7.2:0.7.2")
+
+    implementation fg.deobf("curse.maven:jei-238222:6600311")
+    implementation fg.deobf("curse.maven:jade-324717:6855440")
+    implementation fg.deobf("curse.maven:appleskin-248787:4770828")
+
+    //implementation fg.deobf("maven.modrinth:create:mc1.20.1-6.0.8")
+    //implementation fg.deobf("dev.engine-room.flywheel:flywheel-forge-1.20.1:1.0.5")
+    //runtimeOnly fg.deobf("maven.modrinth:embeddium:0.3.31+mc1.20.1")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

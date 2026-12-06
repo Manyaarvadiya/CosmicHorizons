@@ -1,0 +1,32 @@
+{
+  "parent": "cosmos:root",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "to": "cosmos:solar_system"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.cosmos.enter_space.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "cosmos:steel_ship"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.cosmos.enter_space"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

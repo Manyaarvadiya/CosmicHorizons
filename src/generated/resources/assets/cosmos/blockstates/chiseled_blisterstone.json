@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "cosmos:block/chiseled_blisterstone",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "cosmos:block/chiseled_blisterstone"
+    },
+    "axis=z": {
+      "model": "cosmos:block/chiseled_blisterstone",
+      "x": 90
+    }
+  }
+}

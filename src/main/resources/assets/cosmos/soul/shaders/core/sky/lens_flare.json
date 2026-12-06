@@ -1,0 +1,17 @@
+{
+  "debug": false,
+  "vertex": "cosmos:sky/lens_flare",
+  "fragment": "cosmos:sky/lens_flare",
+  "attributes": [
+    { "name": "Position", "type": "vec3" },
+    { "name": "UV", "type":"vec2" }
+  ],
+  "samplers": [
+    { "name": "Data", "type": "2D" },
+    { "name": "FlareAtlas", "type": "2D" }
+  ],
+  "uniforms": [
+    { "name": "ProjMat", "type": "mat4", "value": [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0] },
+    { "name": "AspectRatio", "type": "float", "value": [1.0] }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "cosmos:chiseled_nickel"
+  },
+  "result": "cosmos:polished_nickel"
+}

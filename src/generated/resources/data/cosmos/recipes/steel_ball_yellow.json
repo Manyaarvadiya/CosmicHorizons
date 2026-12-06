@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:yellow_stained_glass"
+    },
+    "L": {
+      "item": "minecraft:glowstone"
+    },
+    "S": {
+      "item": "cosmos:steel_ingot"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "GLG",
+    "SSS"
+  ],
+  "result": {
+    "item": "cosmos:steel_ball_yellow"
+  },
+  "show_notification": true
+}
