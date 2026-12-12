@@ -1,0 +1,8 @@
+{
+  "minecraft:torch": "cosmos:extinguished_torch",
+  "minecraft:wall_torch": "cosmos:extinguished_wall_torch",
+  "minecraft:soul_torch": "cosmos:extinguished_soul_torch",
+  "minecraft:soul_wall_torch": "cosmos:extinguished_soul_wall_torch",
+  "minecraft:lantern": "cosmos:extinguished_lantern",
+  "minecraft:soul_lantern": "cosmos:extinguished_soul_lantern"
+}

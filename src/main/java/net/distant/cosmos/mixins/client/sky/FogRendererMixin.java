@@ -1,6 +1,8 @@
 package net.distant.cosmos.mixins.client.sky;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.distant.cosmos.core.client.render.universe.compat.DistantHorizonsCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.distant.cosmos.core.client.render.universe.sky.SkySettings;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -25,7 +27,25 @@ public abstract class FogRendererMixin {
     )
     private static void cosmos$blackBackground(Camera camera, float partialTick, ClientLevel level,
                                                int renderDistance, float darkenWorld, CallbackInfo callbackInfo) {
-        if(!SkySettings.skybox() || camera.getFluidInCamera() != FogType.NONE) return;
+        boolean submerged = camera.getFluidInCamera() != FogType.NONE;
+        boolean inSpace = DistantHorizonsCompat.isInSpaceDimension();
+        boolean shadersActive = ShaderCompat.isShaderPackInUse();
+        boolean suppressDhFog = !shadersActive && SkySettings.skybox() && SkySettings.atmosphere() && !submerged && !inSpace;
+        boolean suppressDhClouds = inSpace || (SkySettings.skybox() && (!shadersActive || !SkySettings.atmosphere()));
+        DistantHorizonsCompat.syncDhFog(suppressDhFog);
+        DistantHorizonsCompat.syncDhClouds(suppressDhClouds);
+
+        if(!SkySettings.skybox() || submerged) return;
+
+        if(shadersActive) {
+            // keep native fog color on atmospheric planets for shaderpacks; darken airless moons and space
+            if(SkySettings.atmosphere()) return;
+            fogRed = 0f;
+            fogGreen = 0f;
+            fogBlue = 0f;
+            RenderSystem.clearColor(0f, 0f, 0f, 1f);
+            return;
+        }
 
         if (!SkySettings.atmosphere()) {
             RenderSystem.clearColor(0f, 0f, 0f, 1f);
@@ -44,6 +64,7 @@ public abstract class FogRendererMixin {
     )
     private static void cosmos$noFog(Camera camera, FogRenderer.FogMode mode, float farPlane,
                                      boolean thickFog, float partialTick, CallbackInfo callbackInfo) {
+        if (ShaderCompat.isShaderPackInUse()) return;
         if (!SkySettings.skybox() || !SkySettings.atmosphere()) return;
         if (camera.getFluidInCamera() != FogType.NONE) return;
         RenderSystem.setShaderFogStart(1.0E7f);

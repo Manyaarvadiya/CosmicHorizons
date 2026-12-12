@@ -2,16 +2,25 @@
   "fragment":"cosmos:sky/fog/terrain",
   "samplers": [
     { "name": "DepthSampler", "type": "sampler2D" },
-    { "name": "AtmosphereSampler", "type": "sampler2D" }
+    { "name": "AtmosphereSampler", "type": "sampler2D" },
+    { "name": "DhDepthSampler", "type": "sampler2D" }
   ],
   "uniforms": [
     { "name": "UnprojectX", "type": "vec3", "value": [0, 0, 0] },
     { "name": "UnprojectY", "type": "vec3", "value": [0, 0, 0] },
     { "name": "UnprojectZ", "type": "vec3","value": [0, 0, 0] },
-    {"name": "UnprojectW", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "UnprojectW", "type": "vec3", "value": [0, 0, 0] },
     { "name": "UnprojectDenom", "type": "vec3", "value": [0, 0, 0] },
     { "name": "UnprojectDenomW", "type": "float", "value": [1] },
     { "name": "FogParams", "type": "vec3", "value": [0, 0, 0] },
-    { "name": "DepthCull", "type": "vec3", "value": [0, 0, 0] }
+    { "name": "AmbientFade", "type": "float", "value": [1.0] },
+    { "name": "DepthCull", "type": "vec3", "value": [0, 0, 0] },
+    { "name": "DhEnabled", "type": "int", "value": [0] },
+    { "name": "DhReverseZ", "type": "int", "value": [0] },
+    { "name": "DhZeroToOne", "type": "int", "value": [0] },
+    { "name": "DhLodVisibility", "type": "float", "value": [1.0] },
+    { "name": "DhHorizonDirectionY", "type": "float", "value": [1.0] },
+    { "name": "DhHorizonHideAmount", "type": "float", "value": [0.0] },
+    { "name": "DhScreenToEyeMatrix", "type": "mat4", "value": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0] }
   ]
 }

@@ -5,6 +5,7 @@ import net.distant.cosmos.api.universe.data.StarScape;
 import net.distant.cosmos.api.universe.registry.post.CosmosPostShader;
 import net.distant.cosmos.api.universe.render.CosmosRenderer;
 import net.distant.cosmos.api.universe.render.RenderData;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.soul.shade.api.attachment.AttachmentProvider;
@@ -21,11 +22,17 @@ import org.joml.Vector3f;
 
 public class ShadowRenderer implements CosmosRenderer {
 
+    private static boolean renderingShadowMap;
+
     private SoulFBO shadowMap;
     private Fragment lighting;
     private Vector3f lastLightDir= null;
     private static final float LIGHT_DIR_THRESHOLD_SQ = 0.035f;
     private int lastShadowQuality = -1;
+
+    public static boolean isRenderingShadowMap() {
+        return renderingShadowMap;
+    }
 
     @Override
     public void onInit(RenderData renderData) {
@@ -38,6 +45,7 @@ public class ShadowRenderer implements CosmosRenderer {
     }
     @Override
     public void afterParticles(RenderData renderData) {
+        if (ShaderCompat.isShaderPackInUse()) return;
         if (!isInSystemDimension(renderData)) return;
 
         ShadeGraphicsStorage.TabWrapper spaceLight = ShadeGraphicsStorage.tab("Cosmic Horizons").tab("Space Light");
@@ -91,13 +99,18 @@ public class ShadowRenderer implements CosmosRenderer {
             lastShadowQuality = 2048;
         }
 
-        SoulLevelRenderer.render(
-                Minecraft.getInstance().cameraEntity,
-                lightMats.view(), lightMats.projection(),
-                lightMats.lightPos(),
-                4f, renderData.partialTick,
-                67, false,true, (Boolean) spaceLight.get("Entity Shadows"), false, true, false);
-        shadowMap.unbind();
+        renderingShadowMap = true;
+        try {
+            SoulLevelRenderer.render(
+                    Minecraft.getInstance().cameraEntity,
+                    lightMats.view(), lightMats.projection(),
+                    lightMats.lightPos(),
+                    4f, renderData.partialTick,
+                    67, false,true, (Boolean) spaceLight.get("Entity Shadows"), false, true, false);
+        } finally {
+            renderingShadowMap = false;
+            shadowMap.unbind();
+        }
 
         float pixelation = switch ((String) spaceLight.get("Pixelation")){
             case "16X" -> 16f;

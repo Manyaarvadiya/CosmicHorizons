@@ -4,6 +4,7 @@ import net.distant.cosmos.api.universe.Cosmos;
 import net.distant.cosmos.api.universe.data.StarScape;
 import net.distant.cosmos.api.universe.light.SunSource;
 import net.distant.cosmos.api.universe.light.SunState;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.distant.cosmos.core.client.render.universe.shadow.ShadowRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -52,6 +53,9 @@ public final class SpaceSunLight implements SunSource {
     @Override
     // todo: tab names need to be move to constants someday
     public boolean isEnabled(){
+        // a pack does its own directional light and shadows (kept on our star through ShaderCompat),
+        // so leave the vanilla diffuse directions and the lightmaps alone
+        if (ShaderCompat.isShaderPackInUse()) return false;
         if(!inSystemDimension()) return false;
         return !(Boolean) ShadeGraphicsStorage.tab("Cosmic Horizons").tab("Space Light").get("Space Light");
     }

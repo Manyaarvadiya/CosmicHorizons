@@ -5,6 +5,8 @@ import net.distant.cosmos.api.ship.client.ShipLooks;
 import net.distant.cosmos.api.universe.Cosmos;
 import net.distant.cosmos.api.universe.data.StarScape;
 import net.distant.cosmos.core.client.render.ship.ShipRenderer;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderEntityQueue;
 import net.distant.cosmos.core.client.render.universe.sky.SkyShipLight;
 import net.distant.cosmos.core.client.render.universe.sky.SkySun;
 import net.distant.cosmos.core.entity.ship.Spaceship;
@@ -17,7 +19,6 @@ import net.minecraft.world.phys.Vec3;
 import net.soul.shade.api.context.SoulMatrixStack;
 import org.joml.Vector3f;
 
-
 public class SpaceshipRenderer extends EntityRenderer<Spaceship> {
 
     private static final float LIGHT_DISTANCE = 10000.0F;
@@ -29,6 +30,20 @@ public class SpaceshipRenderer extends EntityRenderer<Spaceship> {
     @Override
     public void render(Spaceship entity, float yaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int light) {
+        if (ShaderCompat.isRenderingShadowPass()) return;
+        if (ShaderCompat.isShaderPackInUse()) {
+            ShaderEntityQueue.enqueueSpaceship(
+                    entity,
+                    partialTick,
+                    entity.getPosition(partialTick),
+                    entity.getModelScale(),
+                    SoulMatrixStack.getViewMatrix(),
+                    SoulMatrixStack.getProjectionMatrix(),
+                    ShipLooks.of(entity).thrusters(),
+                    lightPosition(entity, partialTick)
+            );
+            return;
+        }
         ShipRenderer.render(
                 entity,
                 partialTick,
@@ -44,17 +59,15 @@ public class SpaceshipRenderer extends EntityRenderer<Spaceship> {
     private static Vector3f lightPosition(Spaceship entity, float partialTick) {
         if(SpaceSuitMovement.isInSpace(entity.level())) return starPosition();
 
-
         Vector3f direction=skyDirection();
         if(direction == null) return new Vector3f(0, 0, 0);
         Vec3 position = entity.getPosition(partialTick);
-
 
         return new Vector3f(direction).mul(LIGHT_DISTANCE).add((float) position.x, (float) position.y, (float) position.z);
     }
 
     private static Vector3f skyDirection(){
-        if (SkyShipLight.fresh()) return SkyShipLight.toward();
+        if(SkyShipLight.fresh()) return SkyShipLight.toward();
 
         return SkySun.fresh() ? SkySun.toward() : null;
     }
@@ -67,7 +80,7 @@ public class SpaceshipRenderer extends EntityRenderer<Spaceship> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(Spaceship entity) {
+    public ResourceLocation getTextureLocation(Spaceship entity){
         return null;
     }
 }

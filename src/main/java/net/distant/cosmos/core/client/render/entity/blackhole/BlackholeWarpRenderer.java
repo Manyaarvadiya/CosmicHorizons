@@ -30,6 +30,10 @@ public final class BlackholeWarpRenderer {
     public static void clear(){
         pending.clear();
     }
+
+    public static boolean hasPending() {
+        return !pending.isEmpty();
+    }
     // draws them all with the universe blackhole renderer
     public static void flush(RenderData renderData) {
         if (pending.isEmpty()) return;

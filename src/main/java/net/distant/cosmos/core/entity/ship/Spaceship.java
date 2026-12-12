@@ -295,7 +295,11 @@ public abstract class Spaceship extends Entity implements IEntityAdditionalSpawn
 
     @Override
     public boolean isAlwaysTicking() {
-        return this.getControllingPassenger() instanceof Player && isFlightMode();
+        // PersistentEntitySectionManager assumes isAlwaysTicking() is constant for an entity's lifetime and skips
+        // startTracking/startTicking in updateChunkStatus when it returns true. Flipping this dynamically on mount
+        // leaves RootVehicle ships permanently untracked on login outside spawn chunks, desyncing client & server.
+        // Client-side ticking outside loaded chunks is already handled by ClientLevelShipTickMixin.
+        return false;
     }
 
     @Override

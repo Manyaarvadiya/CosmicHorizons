@@ -2,6 +2,7 @@ package net.distant.cosmos.api.universe.render;
 
 import com.mojang.blaze3d.platform.Window;
 import net.distant.cosmos.CosmosCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -78,6 +79,7 @@ public class CosmosEngine {
 
     @SubscribeEvent
     public static void onRenderLevel(ShadeRenderEvent.Level event){
+        if (ShaderCompat.isRenderingShadowPass()) return;
         net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
 

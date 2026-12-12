@@ -2,6 +2,7 @@ package net.distant.cosmos.mixins.client.light.entity;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.distant.cosmos.api.universe.light.shading.ModelFaceShader;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.distant.cosmos.core.client.render.universe.light.runtime.SunLighting;
 import net.minecraft.client.model.geom.ModelPart;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +26,8 @@ public abstract class ModelPartCubeFaceMixin {
                                        float textureU, float textureV,
                                        int overlay, int packedLight,
                                        float faceNormalX, float faceNormalY, float faceNormalZ) {
-        if(SunLighting.isRenderingLevel() && SunLighting.isActive()){
+        if (!ShaderCompat.isShaderPackInUse() && !ShaderCompat.isRenderingHand()
+                && SunLighting.isRenderingLevel() && SunLighting.isActive()) {
             ModelFaceShader modelFaceShader = SunLighting.modelShader();
 
             modelFaceShader.shade(faceNormalX, faceNormalY, faceNormalZ, packedLight);

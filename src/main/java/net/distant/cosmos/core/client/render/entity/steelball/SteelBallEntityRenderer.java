@@ -1,5 +1,7 @@
 package net.distant.cosmos.core.client.render.entity.steelball;
 
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderEntityQueue;
 import net.distant.cosmos.core.client.render.universe.math.ModelMatrices;
 import net.distant.cosmos.core.item.steelball.SteelBallType;
 import net.soul.shade.api.render.soul.SoulRenderer;
@@ -29,6 +31,15 @@ public final class SteelBallEntityRenderer {
     private SteelBallEntityRenderer(){}
 
     public static void render(Vector3f position, Vector3f rot, SteelBallType type){
+        if (ShaderCompat.isRenderingShadowPass()) return;
+        if (ShaderCompat.isShaderPackInUse() && !ShaderEntityQueue.isFlushing()){
+            ShaderEntityQueue.enqueueSteelBall(position, rot, type);
+            return;
+        }
+        renderDirect(position, rot, type);
+    }
+
+    public static void renderDirect(Vector3f position, Vector3f rot, SteelBallType type){
         shard.setBuffer(ShardBufferStorage.get("cosmos", "shape/cube_normal"));
         shard.setShader(SoulShaderStorage.getShader("cosmos", "light/ball"));
         shard.setModel(ModelMatrices.at(position, rot, SCALE));

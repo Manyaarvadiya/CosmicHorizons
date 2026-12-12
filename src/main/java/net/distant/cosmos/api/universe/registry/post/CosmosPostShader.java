@@ -22,7 +22,9 @@ public enum CosmosPostShader {
 
     // lut stuff i read about in some atmosphere paper, dont remember which
     SKY_LUT("sky/lut"),
-    SKY_ATMOSPHERE("sky/atmosphere");
+    SKY_ATMOSPHERE("sky/atmosphere"),
+    DH_BLOOM_MASK("sky/compat/dh_bloom_mask"),
+    DH_ALTITUDE_BLEND("sky/compat/dh_altitude_blend");
 
 
     private final String resourcePath;

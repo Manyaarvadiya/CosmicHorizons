@@ -29,9 +29,14 @@ final class SkyboxBaker {
     void bakeIfNeeded(Skybox skybox) {
         if(baked == skybox) return;
 
-        SoulPostEffect galaxy= effect();
+        SoulPostEffect galaxy = effect();
+        if (galaxy == null) return;
 
         SoulPostEffectFragment bakeFrag = galaxy.getFragment(BAKE_FRAGMENT);
+        if (bakeFrag == null) {
+            effect = null;
+            return;
+        }
         bakeFrag.setShader(SoulPostShaderStorage.get(CosmosMod.MODID, ShaderSelector.skyboxBake(skybox.shape).path()));
 
         SoulUniformMap bakeUniforms = new SoulUniformMap();
@@ -63,12 +68,21 @@ final class SkyboxBaker {
     }
 
     SoulSampler sampler() {
-        SoulPostEffect galaxy =effect();
-        SoulFBO fbo = galaxy.getFragment(BAKE_FRAGMENT).getFBO();
+        SoulPostEffect galaxy = effect();
+        if (galaxy == null) return null;
+        SoulPostEffectFragment bakeFrag = galaxy.getFragment(BAKE_FRAGMENT);
+        if (bakeFrag == null) {
+            effect = null;
+            baked = null;
+            return null;
+        }
+        SoulFBO fbo = bakeFrag.getFBO();
         // fbo can be missing before the first shade, so shade once and look again
         if(fbo == null) {
             galaxy.shade();
-            fbo = galaxy.getFragment(BAKE_FRAGMENT).getFBO();
+            bakeFrag = galaxy.getFragment(BAKE_FRAGMENT);
+            if (bakeFrag == null) return null;
+            fbo = bakeFrag.getFBO();
         }
         if (fbo == null) return null;
         int colorTexture = fbo.getColorTexture();

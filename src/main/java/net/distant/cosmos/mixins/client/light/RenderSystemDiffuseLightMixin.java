@@ -2,6 +2,7 @@ package net.distant.cosmos.mixins.client.light;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.distant.cosmos.core.client.render.universe.light.runtime.SunLighting;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -20,6 +21,7 @@ public abstract class RenderSystemDiffuseLightMixin {
             remap = false
     )
     private static void cosmos$sunDiffuseLighting(Vector3f vanillaDiffuseDirection0, Vector3f vanillaDiffuseDirection1, Matrix4f viewMatrix, CallbackInfo callbackInfo) {
+        if (ShaderCompat.isShaderPackInUse() || ShaderCompat.isRenderingHand()) return;
         if(SunLighting.isActive() && SunLighting.isRenderingLevel()) {
             Vector3f sunDirectionWorld = SunLighting.sun().direction();
 

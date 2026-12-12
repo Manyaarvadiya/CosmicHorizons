@@ -11,6 +11,7 @@ import net.distant.cosmos.api.universe.registry.shader.ShaderSelector;
 import net.distant.cosmos.api.universe.render.RenderData;
 import net.distant.cosmos.core.client.render.universe.body.BodyRenderer;
 import net.distant.cosmos.core.client.render.universe.body.light.BodyLight;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.distant.cosmos.core.client.render.universe.debug.BoundRenderer;
 import net.distant.cosmos.core.client.render.universe.math.ModelMatrices;
 import net.minecraft.client.Minecraft;
@@ -83,7 +84,9 @@ public class BlackHoleRenderer implements BodyRenderer<BlackHole> {
                       Color debugColor,
                       boolean hidden) {
         Matrix4f modelMat = ModelMatrices.modelMatrix(placement.position, placement.rotation, placement.scale);
-        int bgTex = Minecraft.getInstance().getMainRenderTarget().getColorTextureId();
+        int bgTex = ShaderCompat.isDrawingSkyOverlay()
+                ? ShaderCompat.activeOverlayColorTextureId()
+                : Minecraft.getInstance().getMainRenderTarget().getColorTextureId();
         SoulSamplerMap samplerMap = new SoulSamplerMap()
                 .set("Diffuse", new SoulSampler(bgTex));
 

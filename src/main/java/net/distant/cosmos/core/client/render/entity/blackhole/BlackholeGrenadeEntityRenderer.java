@@ -1,5 +1,7 @@
 package net.distant.cosmos.core.client.render.entity.blackhole;
 
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderEntityQueue;
 import net.distant.cosmos.core.client.render.universe.math.ModelMatrices;
 import net.distant.cosmos.core.physics.BallPhysics;
 import net.distant.cosmos.core.physics.Easing;
@@ -19,7 +21,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class BlackholeGrenadeEntityRenderer {
-
 
     private static final float MESH_SCALE = 0.75f;
     private static final float PEAK_SCALE = 1.12f;
@@ -42,6 +43,15 @@ public final class BlackholeGrenadeEntityRenderer {
 
     // in the blackhole phase the ball is replaced by the warp
     public static void render(int entityId, Vector3f position, Vector3f rot, BallPhysics physics, float partialTick) {
+        if(ShaderCompat.isRenderingShadowPass()) return;
+        if (ShaderCompat.isShaderPackInUse() && !ShaderEntityQueue.isFlushing()){
+            ShaderEntityQueue.enqueueBlackholeGrenade(entityId, position, rot, physics, partialTick);
+            return;
+        }
+        renderDirect(entityId, position, rot, physics, partialTick);
+    }
+
+    public static void renderDirect(int entityId, Vector3f position, Vector3f rot, BallPhysics physics, float partialTick) {
         GrenadePhase phase = trackPhase(entityId, physics);
 
         if(phase == GrenadePhase.BLACKHOLE) {

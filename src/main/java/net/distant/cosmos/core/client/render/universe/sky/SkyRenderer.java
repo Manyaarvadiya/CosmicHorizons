@@ -18,6 +18,8 @@ import net.distant.cosmos.core.client.render.universe.UniverseRenderers;
 import net.distant.cosmos.core.client.render.universe.body.BodyRenderer;
 import net.distant.cosmos.core.client.render.universe.body.BodyRenderers;
 import net.distant.cosmos.core.client.render.universe.body.light.BodyLight;
+import net.distant.cosmos.core.client.render.universe.compat.DistantHorizonsCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.distant.cosmos.core.client.render.universe.math.ModelMatrices;
 import net.distant.cosmos.core.client.render.universe.sky.atmosphere.SkyAtmosphereRenderer;
 import net.distant.cosmos.core.client.render.universe.sky.flare.FlareBatch;
@@ -96,8 +98,199 @@ public class SkyRenderer {
     private final Vector3f sunTmp = new Vector3f();
     private final Vector3f phaseTmp = new Vector3f();
 
+    // built right after the sky, with a pack on it gets drawn later
+    private float preparedDayDegrees;
+    private double preparedDayTime;
+    private Body preparedHost;
+    private float preparedEscapeRadius;
+    private double preparedHeight;
+    private float preparedAtmosphereFade = 1f;
+    private float preparedSpaceBlend;
+    private Vector3f preparedSystemSun;
+    private final Vector3f preparedSunDir = new Vector3f(DEFAULT_LIGHT_DIRECTION);
+    private float preparedStarMix;
+    private final Vector3f earlySunDir = new Vector3f();
+    private final Vector3f earlyTrueSun = new Vector3f();
+    private final Quaternionf earlyExitFrame = new Quaternionf();
+    private final Quaternionf earlyFrame = new Quaternionf();
+
     public SkyRenderer(SkyAtmosphereRenderer atmosphere){
         this.atmosphere = atmosphere;
+    }
+
+    public float lastAtmosphereFade() {
+        return preparedAtmosphereFade;
+    }
+
+    // pack skies stay bright no matter the height, so we fade it out going up
+    public float shaderSpaceReveal(){
+        if(!SkySettings.atmosphere()) return 1f;
+        if (preparedEscapeRadius <= 0f) return Mth.clamp(1f - preparedAtmosphereFade, 0f, 1f);
+        float heightFrac = SkyAltitude.height(preparedHeight, preparedEscapeRadius);
+        float t = Mth.clamp((heightFrac - 0.18f) / (0.45f - 0.18f), 0f, 1f);
+        float smooth = t * t * (3f - 2f * t);
+        return Math.max(smooth, Mth.clamp(1f - preparedAtmosphereFade, 0f, 1f));
+    }
+
+    // early on purpose, iris reads the sun direction from here when it builds shadow maps
+    public void resolveEarlyShaderSun(StarScape starScape, Sky sky, String dimensionId, double cameraHeight, float partialTick){
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || starScape == null || sky == null) {
+            ShaderCompat.clearCosmosSunState();
+            return;
+        }
+
+        float dayDegrees = minecraft.level.getTimeOfDay(partialTick) * 360f;
+        double dayTime = minecraft.level.getDayTime() + partialTick;
+        motion.update(dayDegrees, dayTime, sky);
+
+        SkyBody starSkyBody = null;
+        boolean hasMoon = false;
+        for(SkyBody skyBody : sky.bodies) {
+            Body body = starScape.get(skyBody.objectPath);
+            if (body instanceof Star) {
+                if(starSkyBody == null) starSkyBody = skyBody;
+            } else if(body != null) {
+                hasMoon = true;
+            }
+        }
+        if (starSkyBody == null) {
+            ShaderCompat.clearCosmosSunState();
+            return;
+        }
+
+        Orbit orbit = starSkyBody.orbit;
+        float yaw = dayDegrees * orbit.speed.y + orbit.rotation.y + motion.offset(starSkyBody, MotionChannel.YAW);
+        float pitch = dayDegrees * orbit.speed.x + orbit.rotation.x + motion.offset(starSkyBody, MotionChannel.PITCH);
+        float roll = dayDegrees * orbit.speed.z + orbit.rotation.z + motion.offset(starSkyBody, MotionChannel.ROLL);
+        earlySunDir.set(0f, 1f, 0f)
+                .rotateZ(roll * Mth.DEG_TO_RAD)
+                .rotateX(pitch * Mth.DEG_TO_RAD)
+                .rotateY(yaw * Mth.DEG_TO_RAD)
+                .normalize();
+
+        Body host = Cosmos.findBodyByDimension(dimensionId);
+        float escapeRadius = host != null ? host.dimensionEscapeRadius : 0f;
+        Vector3f systemSun = host != null ? ShipTransfer.sunDirection(starScape, host) : null;
+        float starMix = SkyAltitude.frame(cameraHeight, escapeRadius);
+        if(systemSun != null && starMix > 0f) {
+            earlyExitFrame.set(ShipTransfer.spaceAlignment(starScape, host)).invert();
+            if (hasEntry){
+                earlyFrame.set(entryFrame).slerp(earlyExitFrame, starMix);
+            } else {
+                earlyFrame.set(earlyExitFrame);
+            }
+            earlyFrame.transform(systemSun, earlyTrueSun);
+            blend(earlySunDir, earlyTrueSun, starMix);
+        }
+
+        ShaderCompat.applyResolvedPlanetSun(earlySunDir, true, hasMoon);
+    }
+
+    public void prepareFrameState(RenderData renderData, StarScape starScape, Sky sky) {
+        preparedDayDegrees = ShaderUtils.getTimeOfDay() * 360f;
+        Minecraft minecraft = Minecraft.getInstance();
+        preparedDayTime = minecraft.level != null ? minecraft.level.getDayTime() + renderData.partialTick : 0.0;
+
+        motion.update(preparedDayDegrees, preparedDayTime, sky);
+
+        preparedHost = Cosmos.findBodyByDimension(renderData.dimensionId);
+        preparedEscapeRadius = preparedHost != null ? preparedHost.dimensionEscapeRadius : 0f;
+        preparedHeight = renderData.cameraPositionD.y;
+        if (preparedHost instanceof Planet hostPlanet && preparedEscapeRadius > 0f) {
+            DistantHorizonsCompat.updatePlanetTransition(
+                    preparedHeight,
+                    preparedEscapeRadius,
+                    PlanetEntry.surfaceRadius(hostPlanet),
+                    PlanetEntry.escapeRadius(hostPlanet));
+        } else {
+            DistantHorizonsCompat.updatePlanetTransition(preparedHeight, preparedEscapeRadius, 0f, 0f);
+        }
+        preparedAtmosphereFade = atmosphereSmooth.update(SkyAltitude.atmosphere(preparedHeight, preparedEscapeRadius));
+        preparedSpaceBlend = spaceSmooth.update(SkyAltitude.space(preparedHeight, preparedEscapeRadius));
+        preparedSystemSun = preparedHost != null ? ShipTransfer.sunDirection(starScape, preparedHost) : null;
+        updateFrame(starScape, preparedHost, preparedHeight, preparedEscapeRadius);
+        atmosphere.setFade(preparedAtmosphereFade);
+
+        Vector3f sunDir = resolveSunDirection(renderData, starScape, sky, preparedDayDegrees);
+        preparedSunDir.set(sunDir);
+        SkySun.set(preparedSunDir);
+
+        preparedStarMix = SkyAltitude.frame(preparedHeight, preparedEscapeRadius);
+        updateOrigin(preparedHost, preparedHeight, preparedEscapeRadius);
+        updateLight(preparedSunDir, preparedSystemSun, preparedStarMix);
+
+        // ShaderCompat has to get the same star that we render, ascent blend included
+        boolean hasStar = false;
+        boolean hasMoon = false;
+        for (SkyBody skyBody : sky.bodies) {
+            Body body = starScape.get(skyBody.objectPath);
+            if (body instanceof Star) hasStar = true;
+            else if(body != null) hasMoon = true;
+        }
+        ShaderCompat.applyResolvedPlanetSun(bodyLightDirection, hasStar, hasMoon);
+    }
+
+    public void renderPreparedSky(RenderData renderData, StarScape starScape, Sky sky, FlareBatch flares) {
+        this.flares = flares;
+        float shaderReveal = shaderSpaceReveal();
+        float skyboxAtmFade = ShaderCompat.isShaderPackInUse()
+                ? Math.min(preparedAtmosphereFade, 1f - shaderReveal)
+                : preparedAtmosphereFade;
+
+        SkyPassTimer.SHARED.begin("skybox");
+        renderSkybox(renderData, starScape, sky.skybox, preparedDayDegrees, preparedSunDir.y, skyboxAtmFade, preparedSpaceBlend);
+        SkyPassTimer.SHARED.end("skybox");
+
+        float m11 = renderData.projMat.m11();
+        SkyPassTimer.SHARED.begin("extras");
+        renderExtras(renderData, starScape, sky, preparedHost, preparedSystemSun, preparedStarMix, m11);
+        SkyPassTimer.SHARED.end("extras");
+
+        ordered.clear();
+        ordered.addAll(sky.bodies);
+        ordered.sort(FAR_TO_NEAR);
+
+        SkyPassTimer.SHARED.begin("bodies");
+        for(SkyBody skyBody : ordered) {
+            Body body = starScape.get(skyBody.objectPath);
+            if(body == null) continue;
+            BodyRenderer<Body> renderer = BodyRenderers.of(body);
+            if(renderer == null) continue;
+
+            place(renderData, skyBody, skyBody.scale * renderData.renderDistance * renderer.skyScaleFactor(), preparedDayDegrees);
+
+            if (preparedSystemSun != null && preparedStarMix > 0f) {
+                if (body instanceof Star){
+                    easeStar(renderData, preparedSystemSun, preparedStarMix);
+                } else {
+                    easeBody(renderData, body, renderer, preparedStarMix);
+                }
+            }
+
+            if (renderData.frustum != null && !renderData.frustum.isVisible(placement.position, CullBounds.bodyRadius(body, placement))) continue;
+            renderData.lod = LodSelector.level(placement, renderData.cameraPositionD, m11);
+
+            BodyLight bodyLight = renderer.isLit() ? lightFor(skyBody, renderData, preparedSunDir, preparedDayDegrees, preparedDayTime) : BodyLight.DEFAULT;
+            renderer.renderSky(body, placement, renderData, bodyLight);
+            if (body instanceof Star star) flares.add(star, placement.position, placement.scale);
+
+            SoulBloomRenderer.bind();
+        }
+        SkyPassTimer.SHARED.end("bodies");
+
+        float reveal = Mth.clamp(1f - Math.max(preparedAtmosphereFade, SkyAltitude.atmosphere(preparedHeight, preparedEscapeRadius)), 0f, 1f);
+        float hostReveal = ShaderCompat.isShaderPackInUse() ? Math.max(reveal, shaderReveal) : reveal;
+        SkyPassTimer.SHARED.begin("host");
+        renderHost(renderData, preparedHost, preparedSystemSun, preparedSunDir, preparedHeight, preparedEscapeRadius, m11, hostReveal * hostReveal * (3f - 2f * hostReveal));
+        SkyPassTimer.SHARED.end("host");
+
+        if (sky.hasAtmosphere() && SkySettings.atmosphere() && !ShaderCompat.isShaderPackInUse()){
+            atmosphere.renderSky(renderData, sky.atmosphere, preparedSunDir);
+        }
+
+        renderData.lod = 1;
+        // overlay depth stays, the composite shader needs it to put stars and planets over the pack sky
     }
 
     public void reset() {
@@ -111,7 +304,7 @@ public class SkyRenderer {
         spaceSmooth.reset(arrived ? 1f : Float.NaN);
         hasEntry = carried != null;
 
-        if (hasEntry) {
+        if(hasEntry) {
             entryFrame.set(carried);
         }
     }
@@ -128,6 +321,15 @@ public class SkyRenderer {
         Body host = Cosmos.findBodyByDimension(renderData.dimensionId);
         float escapeRadius = host != null ? host.dimensionEscapeRadius : 0f;
         double height = renderData.cameraPositionD.y;
+        if(host instanceof Planet hostPlanet && escapeRadius > 0f){
+            DistantHorizonsCompat.updatePlanetTransition(
+                    height,
+                    escapeRadius,
+                    PlanetEntry.surfaceRadius(hostPlanet),
+                    PlanetEntry.escapeRadius(hostPlanet));
+        } else {
+            DistantHorizonsCompat.updatePlanetTransition(height, escapeRadius, 0f, 0f);
+        }
         float atmosphereFade = atmosphereSmooth.update(SkyAltitude.atmosphere(height, escapeRadius));
         float spaceBlend = spaceSmooth.update(SkyAltitude.space(height, escapeRadius));
         Vector3f systemSun = host != null ? ShipTransfer.sunDirection(starScape, host) : null;
@@ -159,7 +361,7 @@ public class SkyRenderer {
             Body body = starScape.get(skyBody.objectPath);
             if(body == null) continue;
             BodyRenderer<Body> renderer= BodyRenderers.of(body);
-            if (renderer == null) continue;
+            if(renderer == null) continue;
 
             place(renderData, skyBody, skyBody.scale * renderData.renderDistance*renderer.skyScaleFactor(), dayDegrees);
 
@@ -206,7 +408,7 @@ public class SkyRenderer {
 
     // sun = the first star in the sky bodies list, no star means the default light dir
     private Vector3f resolveSunDirection(RenderData renderData, StarScape starScape, Sky sky, float dayDegrees) {
-        for(SkyBody skyBody : sky.bodies) {
+        for(SkyBody skyBody : sky.bodies){
             if(starScape.get(skyBody.objectPath) instanceof Star) {
                 return position(sunTmp, skyBody, renderData, dayDegrees)
                         .sub(renderData.cameraPosition)
@@ -217,7 +419,7 @@ public class SkyRenderer {
     }
 
     private void renderSkybox(RenderData renderData, StarScape starScape, SkyboxSettings settings, float dayDegrees,float sunHeight,
-                              float atmosphereFade, float spaceBlend) {
+                              float atmosphereFade, float spaceBlend){
         Vec3 rotation = new Vec3(
                 settings.rotation.x + dayDegrees * settings.speed.x + motion.skyboxOffset(MotionChannel.PITCH),
                 settings.rotation.y + dayDegrees * settings.speed.y + motion.skyboxOffset(MotionChannel.YAW),
@@ -237,7 +439,7 @@ public class SkyRenderer {
         }else {
             exitFrame.set(ShipTransfer.spaceAlignment(starScape, host)).invert();
         }
-        if(hasEntry) {
+        if(hasEntry){
             frame.set(entryFrame).slerp(exitFrame, SkyAltitude.frame(height, escapeRadius));
         }else {
             frame.set(exitFrame);
@@ -284,8 +486,8 @@ public class SkyRenderer {
                 -(float)Math.toDegrees(euler.z));
     }
 
-    private void updateOrigin(Body host,double height, float escapeRadius) {
-        if (host == null) {
+    private void updateOrigin(Body host,double height, float escapeRadius){
+        if (host == null){
             shipOrigin.zero();
             return;
         }
@@ -302,10 +504,9 @@ public class SkyRenderer {
         shipOrigin.fma(distance, shipUpAxis);
     }
 
-    private void updateLight(Vector3f sunDir,Vector3f systemSun, float starMix) {
+    private void updateLight(Vector3f sunDir,Vector3f systemSun, float starMix){
         bodyLightDirection.set(sunDir);
         shipDir.set(sunDir);
-
 
         if(systemSun != null && starMix > 0f) {
             frame.transform(systemSun, trueSun);
@@ -335,7 +536,6 @@ public class SkyRenderer {
 
         frame.transform(towardTmp).normalize();
 
-
         float length = placement.position.distance(renderData.cameraPosition);
         Vector3f current = tgtDir.set(placement.position).sub(renderData.cameraPosition).normalize();
 
@@ -343,19 +543,19 @@ public class SkyRenderer {
         placement.position.set(renderData.cameraPosition).fma(length,current);
 
         float target = body.model.scale * length / trueDist * renderer.skyScaleFactor();
-        if (target > 0f && placement.scale > 0f) {
+        if (target > 0f && placement.scale > 0f){
             // scale is eased with pow (geometric) not linear
             placement.scale= (float) (placement.scale * Math.pow(target / placement.scale, mix));
         }
     }
 
     private void renderExtras(RenderData renderData, StarScape starScape, Sky sky, Body host, Vector3f systemSun, float mix, float m11){
-        if (host == null || systemSun == null || mix <= EXTRA_MIN_MIX) return;
+        if(host == null || systemSun == null || mix <= EXTRA_MIN_MIX) return;
 
         // smoothstep written out
         float reveal = mix*mix*(3f - 2f * mix);
         shown.clear();
-        for(SkyBody skyBody : sky.bodies) {
+        for(SkyBody skyBody : sky.bodies){
             Body body = starScape.get(skyBody.objectPath);
 
             if (body != null) shown.add(body);
@@ -371,14 +571,12 @@ public class SkyRenderer {
         }
     }
 
-
     private void renderExtra(RenderData renderData, StarScape starScape, Body body, float reveal, float m11) {
         BodyRenderer<Body> renderer = BodyRenderers.of(body);
 
         if(renderer == null) return;
 
         towardTmp.set(body.model.position).sub(shipOrigin);
-
 
         float trueDist = towardTmp.length();
 
@@ -400,7 +598,7 @@ public class SkyRenderer {
         if (renderer.isLit() && !starScape.stars().isEmpty()){
             hostDir.set(starScape.stars().get(0).model.position).sub(body.model.position);
 
-            if (hostDir.lengthSquared() > 1.0E-6f) {
+            if (hostDir.lengthSquared() > 1.0E-6f){
                 frame.transform(hostDir).normalize();
                 hostPos.set(hostDir).mul(SkyPhase.LIGHT_DISTANCE).add(extraPlacement.position);
                 bodyLight= extraLight.set(hostPos, BodyLight.DEFAULT.color());
@@ -412,7 +610,7 @@ public class SkyRenderer {
         SoulBloomRenderer.bind();
     }
 
-    private void easeStar(RenderData renderData, Vector3f systemSun, float mix) {
+    private void easeStar(RenderData renderData, Vector3f systemSun, float mix){
         float length =placement.position.distance(renderData.cameraPosition);
         Vector3f toward = tgtDir.set(placement.position).sub(renderData.cameraPosition).normalize();
 
@@ -425,14 +623,14 @@ public class SkyRenderer {
         float dayT = Mth.clamp((sunHeight - NIGHT_SUN_HEIGHT) / (DAY_SUN_HEIGHT - NIGHT_SUN_HEIGHT), 0f, 1f);
         // 1 - smoothstep written out by hand
         float brightness = 1f - dayT * dayT * (3f - 2f * dayT);
-        return switch (fade) {
+        return switch (fade){
             case DAY -> brightness;
             case NIGHT -> 1f - brightness;
             case NEVER -> 1f;
         };
     }
 
-    private float orbitRoll(SkyBody skyBody, float dayDegrees) {
+    private float orbitRoll(SkyBody skyBody, float dayDegrees){
         Orbit orbit = skyBody.orbit;
         return dayDegrees * orbit.speed.z + orbit.rotation.z + motion.offset(skyBody, MotionChannel.ROLL);
     }

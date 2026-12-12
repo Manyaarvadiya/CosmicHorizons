@@ -32,5 +32,8 @@
     [],
     [],
     []
-  ]
+  ],
+  "zps:atmospheric_composition": {
+    "*": { "cosmos:carbon_dioxide": 1.0 }
+  }
 }

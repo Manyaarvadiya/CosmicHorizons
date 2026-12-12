@@ -17,6 +17,10 @@ public final class SkySettings {
         return customSky && bound() && enabled("Custom Skybox");
     }
 
+    public static boolean isCustomSkyboxEnabled() {
+        return enabled("Custom Skybox");
+    }
+
     public static boolean atmosphere() {
         return customAtmosphere && bound() && enabled("Custom Atmosphere");
     }

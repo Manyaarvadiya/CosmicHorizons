@@ -30,5 +30,8 @@
     [],
     [],
     []
-  ]
+  ],
+  "zps:atmospheric_composition": {
+    "*": { "zps:vacuum": 1.0 }
+  }
 }

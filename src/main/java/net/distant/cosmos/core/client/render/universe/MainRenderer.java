@@ -20,6 +20,9 @@ import net.distant.cosmos.api.universe.render.lod.DetailTier;
 import net.distant.cosmos.api.universe.render.lod.LodSelector;
 import net.distant.cosmos.core.client.render.universe.body.BodyRenderers;
 import net.distant.cosmos.core.client.render.universe.body.light.BodyLight;
+import net.distant.cosmos.core.client.render.universe.compat.DistantHorizonsCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderEntityQueue;
 import net.distant.cosmos.core.client.render.universe.lod.LodWarmer;
 import net.distant.cosmos.core.client.render.universe.shadow.ShadowRenderer;
 import net.distant.cosmos.core.client.render.universe.sky.SkyRenderer;
@@ -33,10 +36,14 @@ import net.distant.cosmos.core.client.render.entity.blackhole.BlackholeWarpRende
 import net.distant.cosmos.core.universe.PlanetEntry;
 import net.distant.cosmos.core.client.weather.meteor.MeteorRenderHandler;
 import net.distant.cosmos.core.client.weather.storm.StormRenderHandler;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.soul.shade.api.context.SoulWorldQuery;
 import net.soul.shade.api.frame.buffer.SoulFBO;
 import net.soul.shade.impl.client.render.bloom.SoulBloomRenderer;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +56,6 @@ public class MainRenderer implements CosmosRenderer {
     private static final float PLANET_PREWARM_FACTOR = 2.5f;
 
     private static MainRenderer instance;
-
 
     private final FrustumCuller culler = new FrustumCuller();
     private final OcclusionCuller occlusion = new OcclusionCuller();
@@ -79,6 +85,12 @@ public class MainRenderer implements CosmosRenderer {
     private Sky sky;
     private float auroraBlend;
 
+    private static final int SHADER_SKY_NONE = 0;
+    private static final int SHADER_SKY_PLANET = 1;
+    private static final int SHADER_SKY_SPACE = 2;
+    private int deferredShaderSkyMode = SHADER_SKY_NONE;
+    private boolean deferredWeatherPending;
+
     public static void init() {
         instance = new MainRenderer();
         CosmosEngine.register(instance);
@@ -89,7 +101,60 @@ public class MainRenderer implements CosmosRenderer {
 
     public static void resetDimensionTracking() {
         SkySettings.invalidate();
-        if(instance != null) instance.lastDimensionId = null;
+        DistantHorizonsCompat.clearDhOverrides();
+        ShaderCompat.clearCosmosSunState();
+        ShaderEntityQueue.clear();
+        if (instance != null) {
+            instance.lastDimensionId = null;
+            instance.deferredShaderSkyMode = SHADER_SKY_NONE;
+            instance.deferredWeatherPending = false;
+        }
+    }
+
+    // works out which way the star is before renderLevel does anything, iris shadow passes and the pack sky read it.
+    // same for planet skies and space (rotating local frames too)
+    public static void resolveShaderSunState(float partialTick){
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            ShaderCompat.clearCosmosSunState();
+            return;
+        }
+
+        String dimId = mc.level.dimension().location().toString();
+        StarScape starScape = Cosmos.findStarScapeByDimension(dimId);
+        if (starScape == null) {
+            ShaderCompat.clearCosmosSunState();
+            return;
+        }
+
+        Camera cam = mc.gameRenderer != null ? mc.gameRenderer.getMainCamera() : null;
+        Vec3 camPos = (cam != null && cam.isInitialized())
+                ? cam.getPosition()
+                : mc.player.getEyePosition(partialTick);
+
+        if (dimId.equals(starScape.dimensionId)) {
+            Vector3f starPos = ShadowRenderer.getLightPosition(starScape);
+            Vector3f dir = new Vector3f(
+                    (float) (starPos.x - camPos.x),
+                    (float) (starPos.y - camPos.y),
+                    (float) (starPos.z - camPos.z)
+            );
+            if (dir.lengthSquared() < 1.0E-6f) {
+                dir.set(0f, 1f, 0f);
+            } else {
+                dir.normalize();
+            }
+            ShaderCompat.applyResolvedSpaceSun(dir);
+            return;
+        }
+
+        Body host = Cosmos.findBodyByDimension(dimId);
+        Sky hostSky = host != null ? host.sky : null;
+        if(hostSky != null && SkySettings.isCustomSkyboxEnabled() && instance != null) {
+            instance.skyRenderer.resolveEarlyShaderSun(starScape, hostSky, dimId, camPos.y, partialTick);
+        } else {
+            ShaderCompat.clearCosmosSunState();
+        }
     }
 
     @Override
@@ -99,20 +164,40 @@ public class MainRenderer implements CosmosRenderer {
 
     @Override
     public void afterSky(RenderData renderData){
+        ShaderCompat.beginFrame();
+        DistantHorizonsCompat.beginFrame();
         BlackholeWarpRenderer.clear();
+        ShaderEntityQueue.clear();
+        deferredShaderSkyMode = SHADER_SKY_NONE;
+        deferredWeatherPending = false;
+        if (ShaderCompat.isShaderPackInUse()){
+            prepareShaderSky(renderData);
+            return;
+        }
         renderSky(renderData);
         renderAurora(renderData);
         VanillaSky.render();
     }
 
-    private void renderSky(RenderData renderData) {
+    private void prepareShaderSky(RenderData renderData){
         flares.reset();
         atmosphere.beginFrame();
+        updateDimensionBinding(renderData);
+        updateAurora(renderData);
 
-        // dimension changed so everything tied to the old one gets reset (current starscape,
-        // sky, the warmers)
-        // the system warmer is kept if we already prewarmed it from space, otherwise lods
-        // would have to be built agian
+        StarScape current = Cosmos.getCurrent();
+        if(current == null) return;
+        if (!renderData.dimensionId.equals(current.dimensionId)){
+            if (sky != null && SkySettings.skybox()){
+                skyRenderer.prepareFrameState(renderData, current, sky);
+                deferredShaderSkyMode = SHADER_SKY_PLANET;
+            }
+            return;
+        }
+        deferredShaderSkyMode = SHADER_SKY_SPACE;
+    }
+
+    private void updateDimensionBinding(RenderData renderData) {
         if(!renderData.dimensionId.equals(lastDimensionId)) {
             StarScape found = Cosmos.findStarScapeByDimension(renderData.dimensionId);
             Cosmos.setCurrent(found);
@@ -136,11 +221,22 @@ public class MainRenderer implements CosmosRenderer {
 
             skyWarmPlanet = null;
         }
+    }
+
+    private void renderSky(RenderData renderData) {
+        flares.reset();
+        atmosphere.beginFrame();
+
+        // dimension changed so everything tied to the old one gets reset (current starscape,
+        // sky, the warmers)
+        // the system warmer is kept if we already prewarmed it from space, otherwise lods
+        // would have to be built agian
+        updateDimensionBinding(renderData);
 
         updateAurora(renderData);
         StarScape current = Cosmos.getCurrent();
-        if (current == null) return;
-        if (!renderData.dimensionId.equals(current.dimensionId)) {
+        if(current == null) return;
+        if (!renderData.dimensionId.equals(current.dimensionId)){
             if(sky != null && SkySettings.skybox()){
                 culler.update(renderData.projMat, renderData.viewMat);
                 renderData.frustum=culler;
@@ -152,6 +248,10 @@ public class MainRenderer implements CosmosRenderer {
             }
             return;
         }
+        renderSpaceBodies(renderData, current);
+    }
+
+    private void renderSpaceBodies(RenderData renderData, StarScape current){
         // finally done with the sky
         if (SkySettings.skybox()) UniverseRenderers.SKYBOX.render(renderData, current);
         culler.update(renderData.projMat, renderData.viewMat);
@@ -170,7 +270,7 @@ public class MainRenderer implements CosmosRenderer {
             boolean bodyVisible = entry instanceof Body body && culler.isVisible(entry.model().position, CullBounds.bodyRadius(body, entry.model())) && !occlusion.isOccluded(i);
             // body is culled or occluded, but its rings can still be on screen so draw just those
             if(!bodyVisible) {
-                if(entry instanceof Planet planet && !planet.rings.isEmpty()) {
+                if(entry instanceof Planet planet && !planet.rings.isEmpty()){
                     BodyRenderers.PLANET.renderRings(planet,renderData, systemLight);
                     SoulBloomRenderer.bind();
                 }
@@ -178,7 +278,7 @@ public class MainRenderer implements CosmosRenderer {
             }
             renderData.lod = LodSelector.level(entry.model(), renderData.cameraPositionD, m11);
             entry.render(renderData);
-            if(entry instanceof Star star) {
+            if(entry instanceof Star star){
                 entry.render(renderData);
                 flares.add(star);
             }
@@ -191,24 +291,94 @@ public class MainRenderer implements CosmosRenderer {
 
     @Override
     public void afterParticles(RenderData renderData) {
-        flares.end(renderData.projMatNormal, renderData.viewMat);
+        if (!ShaderCompat.isShaderPackInUse()) {
+            flares.end(renderData.projMatNormal, renderData.viewMat);
+        }
         for (CosmosRenderer effect : effects) effect.afterParticles(renderData);
     }
 
     @Override
     public void afterWeather(RenderData renderData) {
         for(CosmosRenderer effect : effects) effect.afterWeather(renderData);
+        if (ShaderCompat.isShaderPackInUse()) {
+            deferredWeatherPending = true;
+            return;
+        }
         MeteorRenderHandler.render();
         StormRenderHandler.render();
     }
 
     @Override
     public void afterLevel(RenderData renderData){
+        if (ShaderCompat.isShaderPackInUse()) {
+            renderAfterLevelForShaders(renderData);
+            return;
+        }
         BlackholeWarpRenderer.flush(renderData);
         flares.render();
     }
+
+    private void renderAfterLevelForShaders(RenderData renderData) {
+        int skyMode = deferredShaderSkyMode;
+        boolean runWeather = deferredWeatherPending;
+        deferredShaderSkyMode = SHADER_SKY_NONE;
+        deferredWeatherPending = false;
+
+        boolean drewSky = false;
+        boolean replaceSky = false;
+        float spaceReveal = 0f;
+
+        StarScape current = Cosmos.getCurrent();
+        if(skyMode != SHADER_SKY_NONE && current != null && ShaderCompat.beginSkyOverlayPass()) {
+            try {
+                if (skyMode == SHADER_SKY_SPACE) {
+                    renderSpaceBodies(renderData, current);
+                    replaceSky = true;
+                    spaceReveal = 1f;
+                    drewSky = true;
+                } else if (skyMode == SHADER_SKY_PLANET && sky != null && SkySettings.skybox()) {
+                    culler.update(renderData.projMat, renderData.viewMat);
+                    renderData.frustum = culler;
+                    skyRenderer.renderPreparedSky(renderData, current, sky, flares);
+                    renderAurora(renderData);
+                    warmSky(current, renderData);
+                    warmHost(renderData);
+                    prewarmSystem(current, renderData);
+                    float reveal = skyRenderer.shaderSpaceReveal();
+                    replaceSky = !SkySettings.atmosphere() || reveal >= 0.998f;
+                    spaceReveal = replaceSky ? 1f : reveal;
+                    drewSky = true;
+                }
+            } finally {
+                ShaderCompat.endSkyOverlayPass();
+            }
+            if (drewSky) {
+                ShaderCompat.compositeSkyOverlayToMainTarget(replaceSky, spaceReveal);
+            }
+        }
+
+        flares.end(renderData.projMatNormal, renderData.viewMat);
+
+        boolean anyOverlay = drewSky || ShaderEntityQueue.hasPending() || runWeather || BlackholeWarpRenderer.hasPending();
+        if(ShaderCompat.beginEntityOverlayPass()) {
+            try {
+                ShaderEntityQueue.flush();
+                if (runWeather) {
+                    MeteorRenderHandler.render();
+                    StormRenderHandler.render();
+                }
+                BlackholeWarpRenderer.flush(renderData);
+                flares.render();
+            } finally {
+                ShaderCompat.endEntityOverlayPass(anyOverlay);
+            }
+        } else {
+            ShaderEntityQueue.clear();
+            BlackholeWarpRenderer.clear();
+        }
+    }
     @Override
-    public void onEdit(RenderData renderData) {
+    public void onEdit(RenderData renderData){
         if (renderData.dimensionId == null) return;
         StarScape found = Cosmos.findStarScapeByDimension(renderData.dimensionId);
         Body host = Cosmos.findBodyByDimension(renderData.dimensionId);
@@ -221,7 +391,7 @@ public class MainRenderer implements CosmosRenderer {
         Sky hostSky = host != null ? host.sky : null;
         SkySettings.invalidate();
         bindSky(renderData.dimensionId, found, host);
-        if (hostSky != sky) {
+        if(hostSky != sky) {
             sky = hostSky;
             resetSkyWarm();
         }
@@ -232,10 +402,14 @@ public class MainRenderer implements CosmosRenderer {
     @Override
     public void onReload(RenderData renderData) {
         SkySettings.invalidate();
+        DistantHorizonsCompat.onReload();
+        ShaderCompat.onReload();
+        deferredShaderSkyMode = SHADER_SKY_NONE;
+        deferredWeatherPending = false;
         lastDimensionId= null;
         UniverseRenderers.SKYBOX.clearCache();
         BodyRenderers.clearCaches();
-        for (CosmosRenderer effect : effects) effect.onReload(renderData);
+        for(CosmosRenderer effect : effects) effect.onReload(renderData);
         warmer.reset();
         systemPrewarmed = false;
         skyWarmPlanet = null;
@@ -250,7 +424,7 @@ public class MainRenderer implements CosmosRenderer {
     // walks near to far: the bakes share a small per frame budget and the planet you are looking at should get it first
     private void bakeClouds(List<Renderable> sorted, RenderData renderData, float m11) {
         BodyRenderers.PLANET.beginCloudBakes();
-        for (int i = sorted.size() - 1; i >= 0; i--) {
+        for (int i = sorted.size() - 1; i >= 0; i--){
             Renderable entry = sorted.get(i);
             if (!(entry instanceof Planet planet) || planet.clouds == null) continue;
             if (!culler.isVisible(entry.model().position, CullBounds.bodyRadius(planet, entry.model())) || occlusion.isOccluded(i)) continue;
@@ -265,10 +439,11 @@ public class MainRenderer implements CosmosRenderer {
         boolean custom = starScape != null && (host != null ? host.sky != null : dimensionId.equals(starScape.dimensionId));
         boolean atmosphere = custom && host != null && host.sky.hasAtmosphere();
         SkySettings.bind(custom, atmosphere);
+        DistantHorizonsCompat.syncDhOverridesForCurrentState();
     }
 
     private void updateAurora(RenderData renderData){
-        if(!hasAurora() || !aurora.enabled()) {
+        if(!hasAurora() || !aurora.enabled()){
             auroraBlend = 0f;
             atmosphere.setAurora(null, 0f, 0f);
             return;
@@ -280,12 +455,12 @@ public class MainRenderer implements CosmosRenderer {
     }
 
     private void renderAurora(RenderData renderData){
-        if (auroraBlend <= 0f || !hasAurora()) return;
+        if(auroraBlend <= 0f || !hasAurora()) return;
 
         aurora.render(sky.weather.aurora, auroraBlend, renderData);
     }
 
-    private boolean hasAurora() {
+    private boolean hasAurora(){
         return sky != null && SkySettings.skybox() && sky.hasWeather() && sky.weather.aurora != null;
     }
 
@@ -294,7 +469,7 @@ public class MainRenderer implements CosmosRenderer {
         auroraFade.reset();
     }
 
-    private void resetSkyWarm() {
+    private void resetSkyWarm(){
         skyWarmer.reset();
         skyWarmList.clear();
         skyBodyCount = -1;
@@ -329,10 +504,9 @@ public class MainRenderer implements CosmosRenderer {
     private void prewarmSystem(StarScape current, RenderData renderData){
         Body host = Cosmos.findBodyByDimension(renderData.dimensionId);
 
-        if(host == null || host.dimensionEscapeRadius <= 0f || renderData.cameraPositionD.y < host.dimensionEscapeRadius * SYSTEM_PREWARM_HEIGHT) {
+        if(host == null || host.dimensionEscapeRadius <= 0f || renderData.cameraPositionD.y < host.dimensionEscapeRadius * SYSTEM_PREWARM_HEIGHT){
             return;
         }
-
 
         systemWarmList.clear();
         systemWarmList.addAll(current.stars());
@@ -350,7 +524,7 @@ public class MainRenderer implements CosmosRenderer {
 
         //float nearestDistance = Float.MIN_VALUE;
         for(Planet planet : current.planets()){
-            if (planet.dimensionId == null || planet.sky == null) {
+            if (planet.dimensionId == null || planet.sky == null){
                 continue;
             }
             float reach = PlanetEntry.entryRadius(planet) * PLANET_PREWARM_FACTOR;
@@ -371,10 +545,10 @@ public class MainRenderer implements CosmosRenderer {
             skyWarmList.clear();
             skyBodyCount=nearest.sky.bodies.size();
 
-            for (SkyBody skyBody : nearest.sky.bodies) {
+            for (SkyBody skyBody : nearest.sky.bodies){
                 Body body = current.get(skyBody.objectPath);
 
-                if(body != null) {
+                if(body != null){
                     skyWarmList.add(body);
                 }
             }
@@ -391,10 +565,11 @@ public class MainRenderer implements CosmosRenderer {
     }
 
     @Override
-    public void renderTickStart(RenderData renderData) {
+    public void renderTickStart(RenderData renderData){
         // wipes the deferred fbo at the start of every tick
 
         SoulFBO deferred = CosmosFramebuffer.DEFERRED.get();
+        if(deferred == null) return;
         // dont forget to bind before crearing
         deferred.bind();
         deferred.clear();

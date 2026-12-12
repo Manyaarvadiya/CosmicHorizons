@@ -7,15 +7,13 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-// embeddium never goes through ModelBlockRenderer.putQuadData so the redirect in BlockRendererQuadMixin does nothing there.
-// its light pipelines fill a QuadLightData per quad, we patch the sky half of that after they are done.
-// everything about embeddium is looked up by name so this compiles and runs without it, if a name is not there we just switch off
 @OnlyIn(Dist.CLIENT)
 public final class EmbeddiumQuadLight {
 
@@ -23,12 +21,14 @@ public final class EmbeddiumQuadLight {
     private static final String LIGHT_DATA = "me.jellysquid.mods.sodium.client.model.light.data.QuadLightData";
     private static final String LIGHT_ACCESS = "me.jellysquid.mods.sodium.client.model.light.data.LightDataAccess";
 
-    // chunk meshing runs on worker threads
+
+    // meshing happens on worker threads, cant share one array
     private static final ThreadLocal<float[]> POSITIONS = ThreadLocal.withInitial(() -> new float[12]);
 
     private static volatile Binding binding;
     private static volatile boolean broken;
 
+    // everything is looked up by name once, embeddium is not a compile dependency
     private static final class Binding {
         MethodHandle quadX;
         MethodHandle quadY;
@@ -38,40 +38,41 @@ public final class EmbeddiumQuadLight {
         Method levelGetter;
     }
 
-    private EmbeddiumQuadLight() {
+    private EmbeddiumQuadLight(){
     }
 
-    public static void apply(Object pipeline, Object quad, BlockPos position, Object out, Direction lightFace) {
+    public static void apply(Object pipeline, Object quad, BlockPos position, Object lightData, Direction lightFace){
         if (broken || !SunLighting.isActive() || lightFace == null) return;
 
         try {
-            Binding found = binding;
-            if (found == null) {
-                found = bind(pipeline, quad);
-                binding = found;
+            Binding handles = binding;
+            if (handles == null){
+                handles = bind(pipeline, quad);
+                binding = handles;
             }
 
-            Object lightCache = found.lightCacheField.get(pipeline);
-            BlockAndTintGetter blockReaderLevel = (BlockAndTintGetter) found.levelGetter.invoke(lightCache);
-            if (blockReaderLevel == null) return;
-
-            float[] positions = POSITIONS.get();
-            for (int i = 0; i < 4; i++) {
-                positions[i*3] = (float) found.quadX.invoke(quad, i);
-                positions[i*3 + 1] = (float) found.quadY.invoke(quad, i);
-                positions[i*3 + 2] = (float) found.quadZ.invoke(quad, i);
+            Object lightCache = handles.lightCacheField.get(pipeline);
+            BlockAndTintGetter level = (BlockAndTintGetter) handles.levelGetter.invoke(lightCache);
+            if (level == null) return;
+            float[] cornerXyz = POSITIONS.get();
+            // 4 corners, x y z each
+            for (int corner = 0; corner < 4; corner++){
+                cornerXyz[corner*3] = (float) handles.quadX.invoke(quad, corner);
+                cornerXyz[corner*3 + 1] = (float) handles.quadY.invoke(quad, corner);
+                cornerXyz[corner*3 + 2] = (float) handles.quadZ.invoke(quad, corner);
             }
 
-            int[] cornerLightmaps = (int[]) found.lightsField.get(out);
-            int[] shadedCornerLights = SunLighting.shadeQuadPositions(blockReaderLevel, position, lightFace, positions, cornerLightmaps[0], cornerLightmaps[1], cornerLightmaps[2], cornerLightmaps[3]);
-            if (shadedCornerLights == null) return;
+            // only lm (the lightmap of each corner) is changed. embeddium's brightness values and the diagonal flip stay as they are
+            int[] lightmaps = (int[]) handles.lightsField.get(lightData);
+            int[] shadedLightmaps = SunLighting.shadeQuadPositions(level, position, lightFace, cornerXyz, lightmaps[0], lightmaps[1], lightmaps[2], lightmaps[3]);
+            if (shadedLightmaps == null) return;
 
-            cornerLightmaps[0] = shadedCornerLights[0];
-            cornerLightmaps[1] = shadedCornerLights[1];
-            cornerLightmaps[2] = shadedCornerLights[2];
-            cornerLightmaps[3] = shadedCornerLights[3];
-        } catch (Throwable embeddiumFailure) {
-            // wrong version of embeddium or something, stop trying, vanilla light stays
+            lightmaps[0] = shadedLightmaps[0];
+            lightmaps[1] = shadedLightmaps[1];
+            lightmaps[2] = shadedLightmaps[2];
+            lightmaps[3] = shadedLightmaps[3];
+        } catch(Throwable failure) {
+            // some other embeddium build, no point retrying evry quad
             broken = true;
         }
     }
@@ -79,26 +80,27 @@ public final class EmbeddiumQuadLight {
     private static Binding bind(Object pipeline, Object quad) throws Throwable {
         ClassLoader loader = pipeline.getClass().getClassLoader();
         MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-        MethodType getter = MethodType.methodType(float.class, int.class);
+        MethodType coordType = MethodType.methodType(float.class, int.class);
         Class<?> quadView = Class.forName(QUAD_VIEW, false, loader);
 
-        Binding made = new Binding();
-        made.quadX = lookup.findVirtual(quadView, "getX", getter).asType(MethodType.methodType(float.class, Object.class, int.class));
-        made.quadY = lookup.findVirtual(quadView, "getY", getter).asType(MethodType.methodType(float.class, Object.class, int.class));
-        made.quadZ = lookup.findVirtual(quadView, "getZ", getter).asType(MethodType.methodType(float.class, Object.class, int.class));
+        Binding fresh = new Binding();
+        fresh.quadX = lookup.findVirtual(quadView, "getX", coordType).asType(MethodType.methodType(float.class, Object.class, int.class));
+        fresh.quadY = lookup.findVirtual(quadView, "getY", coordType).asType(MethodType.methodType(float.class, Object.class, int.class));
+        fresh.quadZ = lookup.findVirtual(quadView, "getZ", coordType).asType(MethodType.methodType(float.class, Object.class, int.class));
 
-        made.lightsField = Class.forName(LIGHT_DATA, false, loader).getField("lm");
+        fresh.lightsField = Class.forName(LIGHT_DATA, false, loader).getField("lm");
 
-        made.lightCacheField = pipeline.getClass().getDeclaredField("lightCache");
-        made.lightCacheField.setAccessible(true);
+        fresh.lightCacheField = pipeline.getClass().getDeclaredField("lightCache");
+        fresh.lightCacheField.setAccessible(true);
 
-        // called getWorld in some embeddium builds and getLevel in others
+
+        // getWorld on older embeddium builds, getLevel on newer ones
         Class<?> lightAccess = Class.forName(LIGHT_ACCESS, false, loader);
         try {
-            made.levelGetter = lightAccess.getMethod("getLevel");
+            fresh.levelGetter = lightAccess.getMethod("getLevel");
         } catch (NoSuchMethodException noGetLevel) {
-            made.levelGetter = lightAccess.getMethod("getWorld");
+            fresh.levelGetter = lightAccess.getMethod("getWorld");
         }
-        return made;
+        return fresh;
     }
 }

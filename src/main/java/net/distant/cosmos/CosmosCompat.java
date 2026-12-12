@@ -3,7 +3,6 @@ package net.distant.cosmos;
 import net.minecraftforge.fml.ModList;
 
 // mod check class for all the official addons and well ya thats it
-// later will be used for dh,embeddium,oculus perhaps
 public class CosmosCompat {
 
     public static final String COSMOS_ID = "cosmos";
@@ -17,6 +16,9 @@ public class CosmosCompat {
     public static final String VANILLITE_ID = "vanillite";
     public static final String MACHINE_WORLD_ID = "machine";
     public static final String DISTANT_HORIZONS_ID = "distanthorizons";
+    public static final String OCULUS_ID = "oculus";
+    public static final String IRIS_ID = "iris";
+    public static final String EMBEDDIUM_ID = "embeddium";
 
     public static final boolean Cosmos = ModList.get().isLoaded(COSMOS_ID);
     public static final boolean Spheromatic = ModList.get().isLoaded(SPHEROMATIC_ID);
@@ -27,13 +29,16 @@ public class CosmosCompat {
     public static final boolean Vanillite = ModList.get().isLoaded(VANILLITE_ID);
     public static final boolean MachineWorld =ModList.get().isLoaded(MACHINE_WORLD_ID);
     public static final boolean DistantHorizons = ModList.get().isLoaded(DISTANT_HORIZONS_ID);
+    // oculus is iris on forge, either one counts
+    public static final boolean Oculus = ModList.get().isLoaded(OCULUS_ID) || ModList.get().isLoaded(IRIS_ID);
+    public static final boolean Embeddium = ModList.get().isLoaded(EMBEDDIUM_ID);
 
     public static boolean isLoaded(String modId) {
         return modId != null && ModList.get().isLoaded(modId);
     }
 
     public static String getActiveNamespace(){
-        if (Realio)
+        if(Realio)
             return "realio";
 
         if (Spheromatic)

@@ -1,5 +1,7 @@
 package net.distant.cosmos.core.client.render.entity.blastcharge;
 
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderEntityQueue;
 import net.distant.cosmos.core.client.render.universe.math.ModelMatrices;
 import net.soul.shade.api.render.soul.SoulRenderer;
 import net.soul.shade.api.sampler.SoulSampler;
@@ -29,6 +31,15 @@ public final class BlastChargeEntityRenderer {
     private BlastChargeEntityRenderer() {}
 
     public static void render(Vector3f position, Vector3f rot) {
+        if (ShaderCompat.isRenderingShadowPass()) return;
+        if (ShaderCompat.isShaderPackInUse() && !ShaderEntityQueue.isFlushing()) {
+            ShaderEntityQueue.enqueueBlastCharge(position, rot);
+            return;
+        }
+        renderDirect(position, rot);
+    }
+
+    public static void renderDirect(Vector3f position, Vector3f rot) {
         shard.setBuffer(ShardBufferStorage.get("cosmos", "item/blast_charge"));
         shard.setShader(SoulShaderStorage.getShader("cosmos", "light/basic"));
         shard.setModel(ModelMatrices.at(position, rot, SCALE));

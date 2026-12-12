@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.distant.cosmos.core.client.render.universe.sky.SkySettings;
 import net.distant.cosmos.core.client.render.universe.sky.vanilla.VanillaSky;
 import net.minecraft.client.Camera;
@@ -33,6 +34,11 @@ public abstract class LevelRendererMixin {
     private void cosmos$noSky(PoseStack poseStack, Matrix4f proj, float partialTick,
                               Camera cam, boolean isFoggy, Runnable skyFogSetup, CallbackInfo callbackInfo) {
         if (VanillaSky.isReplaying() || !SkySettings.skybox()) return;
+        if (ShaderCompat.isShaderPackInUse()) {
+            if (SkySettings.atmosphere()) return;
+            callbackInfo.cancel();
+            return;
+        }
         if (!SkySettings.atmosphere()) VanillaSky.capture(poseStack, proj, partialTick, cam, isFoggy, skyFogSetup);
         callbackInfo.cancel();
     }

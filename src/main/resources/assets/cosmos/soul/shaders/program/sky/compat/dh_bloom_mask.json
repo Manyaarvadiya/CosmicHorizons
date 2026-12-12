@@ -1,0 +1,15 @@
+{
+  "fragment": "cosmos:sky/compat/dh_bloom_mask",
+  "samplers": [
+    { "name": "DepthSampler", "type": "sampler2D" },
+    { "name": "DhDepthSampler", "type": "sampler2D" }
+  ],
+  "uniforms": [
+    { "name": "DhReverseZ", "type": "int", "value": [0] },
+    { "name": "DhZeroToOne", "type": "int", "value": [0] },
+    { "name": "DhLodVisibility", "type": "float", "value": [1.0] },
+    { "name": "DhHorizonDirectionY", "type": "float", "value": [1.0] },
+    { "name": "DhHorizonHideAmount", "type": "float", "value": [0.0] },
+    { "name": "DhScreenToEyeMatrix", "type": "mat4", "value": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0] }
+  ]
+}

@@ -9,6 +9,9 @@ import net.distant.cosmos.api.universe.registry.post.CosmosPostShader;
 import net.distant.cosmos.api.universe.registry.shader.CosmosShader;
 import net.distant.cosmos.api.universe.render.CosmosRenderer;
 import net.distant.cosmos.api.universe.render.RenderData;
+import net.distant.cosmos.core.client.render.universe.compat.DistantHorizonsCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
+import net.minecraft.client.Minecraft;
 import net.soul.shade.api.context.SoulRenderContext;
 import net.soul.shade.api.frame.buffer.SoulFBO;
 import net.soul.shade.api.render.soul.SoulRenderer;
@@ -16,6 +19,7 @@ import net.soul.shade.api.sampler.SoulSampler;
 import net.soul.shade.api.sampler.SoulSamplerMap;
 import net.soul.shade.api.sampler.SoulSamplerParameter;
 import net.soul.shade.api.shader.effect.SoulPostEffect;
+import net.soul.shade.api.shader.effect.SoulPostEffectFragment;
 import net.soul.shade.api.shader.post.Fragment;
 import net.soul.shade.api.shader.post.SoulPostShader;
 import net.soul.shade.api.shard.Shard;
@@ -50,7 +54,7 @@ public class LensFlareRenderer implements CosmosRenderer {
             bloomColor = new Vector3f(bloomColor);
         }
 
-        static FlareSource bloom(Vector3f position, Vector3f bloomColor, float radius) {
+        static FlareSource bloom(Vector3f position, Vector3f bloomColor, float radius){
             return new FlareSource(position, bloomColor, 0f, false, radius);
         }
 
@@ -77,6 +81,9 @@ public class LensFlareRenderer implements CosmosRenderer {
     // only rebuilt when the fbo textures changed (reload)
     private int lastDataTexture = -1;
     private int lastFlareTexture = -1;
+    private int lastPosMcDepthTexture = -1;
+    private int lastPosDhDepthTexture = -1;
+    private SoulSamplerMap dataPosSamplerMap;
     private SoulSamplerMap flareSamplerMap;
     private SoulSampler compositeSampler;
 
@@ -138,7 +145,7 @@ public class LensFlareRenderer implements CosmosRenderer {
     private int lastColorCount = -1;
     private final SoulUniformMap flareUniforms = new SoulUniformMap();
 
-    public LensFlareRenderer() {
+    public LensFlareRenderer(){
         flareShard.setName("flare")
                 .setDepthTest(false)
                 .setDepthMask(false)
@@ -154,6 +161,18 @@ public class LensFlareRenderer implements CosmosRenderer {
         flareFragment.setFBOMode(false);
     }
 
+    @Override
+    public void onReload(RenderData frameData){
+        lastDataTexture = -1;
+        lastFlareTexture = -1;
+        lastPosMcDepthTexture = -1;
+        lastPosDhDepthTexture = -1;
+        dataPosSamplerMap = null;
+        flareSamplerMap = null;
+        compositeSampler = null;
+        colorPassDirty = true;
+    }
+
     public void beginFrame() {
         sources.clear();
     }
@@ -163,7 +182,7 @@ public class LensFlareRenderer implements CosmosRenderer {
     }
 
     public void addSource(Star star, Vector3f position, float radius) {
-        if (sources.size() >= MAX_STARS) return;
+        if(sources.size() >= MAX_STARS) return;
         if (star.colorMode == Star.ColorMode.TEMP) {
             sources.add(FlareSource.temperature(position, star.temperatureK, radius));
         } else {
@@ -175,7 +194,7 @@ public class LensFlareRenderer implements CosmosRenderer {
         starCount = sources.size();
 
         // no stars, dataPos still needs the matrices or the next frame has old ones
-        if (starCount == 0) {
+        if(starCount == 0) {
             lastSources = List.of();
             lastColorCount = -1;
         } else {
@@ -216,7 +235,7 @@ public class LensFlareRenderer implements CosmosRenderer {
             float sunX = sunNdcX * aspect * 0.75f;
             float sunY = sunNdcY * 0.75f;
 
-            // bloom: quad is +-1.3 * 0.6 around the sun
+            // bloom: quad is +-1.3 * 0.6 arround the sun
             growFlareBounds(sunX, sunY, 0.78f, 0.78f, aspect);
 
             float sunDistance = (float) Math.sqrt(sunX * sunX + sunY * sunY);
@@ -259,7 +278,7 @@ public class LensFlareRenderer implements CosmosRenderer {
         boundsMaxX = Math.max(boundsMaxX, maxX);
         boundsMinY = Math.min(boundsMinY, minY);
         boundsMaxY = Math.max(boundsMaxY, maxY);
-        if (rectCount < MAX_RECTS) {
+        if(rectCount < MAX_RECTS) {
             rectMinNdcX[rectCount] = minX - SCISSOR_PAD_NDC;
             rectMaxNdcX[rectCount] = maxX + SCISSOR_PAD_NDC;
             rectMinNdcY[rectCount] = minY - SCISSOR_PAD_NDC;
@@ -279,11 +298,11 @@ public class LensFlareRenderer implements CosmosRenderer {
     private int mergeOverlappingRects() {
         int count = rectCount;
         boolean mergedAny = true;
-        while (mergedAny) {
+        while(mergedAny) {
             mergedAny = false;
             for (int firstRect = 0; firstRect < count && !mergedAny; firstRect++) {
                 for (int secondRect = firstRect + 1; secondRect < count; secondRect++) {
-                    if (rectMinNdcX[firstRect] > rectMaxNdcX[secondRect] || rectMaxNdcX[firstRect] < rectMinNdcX[secondRect]
+                    if(rectMinNdcX[firstRect] > rectMaxNdcX[secondRect] || rectMaxNdcX[firstRect] < rectMinNdcX[secondRect]
                             || rectMinNdcY[firstRect] > rectMaxNdcY[secondRect] || rectMaxNdcY[firstRect] < rectMinNdcY[secondRect]) continue;
                     rectMinNdcX[firstRect] = Math.min(rectMinNdcX[firstRect], rectMinNdcX[secondRect]);
                     rectMinNdcY[firstRect] = Math.min(rectMinNdcY[firstRect], rectMinNdcY[secondRect]);
@@ -325,7 +344,7 @@ public class LensFlareRenderer implements CosmosRenderer {
     // composite is the only full res cost of the flare so it only touches what a quad reaches.
     // plain full draw if someone else already has scissor on
     private void compositeFlare() {
-        if (GL11.glIsEnabled(GL11.GL_SCISSOR_TEST)) {
+        if (GL11.glIsEnabled(GL11.GL_SCISSOR_TEST)){
             flareFragment.shade();
             return;
         }
@@ -349,7 +368,7 @@ public class LensFlareRenderer implements CosmosRenderer {
         }
 
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        if (boxCount > 1 && separateArea < unionArea * SEPARATE_RECTS_MAX_SHARE) {
+        if(boxCount > 1 && separateArea < unionArea * SEPARATE_RECTS_MAX_SHARE) {
             for (int boxIndex = 0; boxIndex < boxCount; boxIndex++) {
                 if (scissorNdcBox(rectMinNdcX[boxIndex], rectMinNdcY[boxIndex], rectMaxNdcX[boxIndex], rectMaxNdcY[boxIndex])) {
                     flareFragment.shade();
@@ -364,8 +383,8 @@ public class LensFlareRenderer implements CosmosRenderer {
 
     // positions move every frame (orbits, ship rotation) so they go in place. before a moving star rebuilt both uniform
     // maps and forced the colour pass every frame, thats where the random hitches came from
-    private void uploadPositions() {
-        for (int i = 0; i < starCount; i++) {
+    private void uploadPositions(){
+        for (int i = 0; i < starCount; i++){
             FlareSource source = sources.get(i);
             starPositions.set(i, source.position());
             starRadii.set(i, source.radius());
@@ -394,7 +413,7 @@ public class LensFlareRenderer implements CosmosRenderer {
 
         List<Vector4f> colorTemp = new ArrayList<>(starCount);
         for (FlareSource source : lastSources) {
-            if (source.useTemp()) {
+            if(source.useTemp()) {
                 colorTemp.add(new Vector4f(0f, 0f, 0f, source.temperatureK()));
             } else {
                 Vector3f bloom = source.bloomColor();
@@ -408,13 +427,13 @@ public class LensFlareRenderer implements CosmosRenderer {
     }
 
     public void render() {
-        if (starCount <= 0 || !anyStarOnScreen) return;
+        if(starCount <= 0 || !anyStarOnScreen) return;
         // needs the Lens Flare option on in the Cosmic Horizons tab
         if (!Boolean.TRUE.equals(ShadeGraphicsStorage.tab("Cosmic Horizons").get("Lens Flare"))) return;
         renderRaw();
     }
 
-    public void renderRaw() {
+    public void renderRaw(){
         if (starCount <= 0 || !anyStarOnScreen) return;
         SoulPostEffect effect = SoulPostEffectStorage.getEffect(CosmosMod.MODID, CosmosPostEffect.LENS_FLARE.path());
 
@@ -426,7 +445,7 @@ public class LensFlareRenderer implements CosmosRenderer {
             colorPassDirty = false;
             framesSinceColorPass = 0;
         }
-        effect.getFragment("data_pos").setUniformMap(dataPos).shade(effect.getFragmentRegistry());
+        shadePositionData(effect);
         stageEnd(0);
 
         Vector2f screenDims = SoulRenderContext.getScreenDimensions();
@@ -467,5 +486,34 @@ public class LensFlareRenderer implements CosmosRenderer {
         stageBegin(2);
         compositeFlare();
         stageEnd(2);
+    }
+
+    private void shadePositionData(SoulPostEffect effect) {
+        SoulPostEffectFragment posEffectFrag = effect.getFragment("data_pos");
+        if (posEffectFrag == null || !posEffectFrag.isEnabled()) return;
+
+        int mcDepthTexId = ShaderCompat.getSceneDepthTextureId();
+        if (mcDepthTexId <= 0) return;
+
+        int activeDhDepth = ShaderCompat.getActiveDhDepthTextureId();
+        boolean dhActive = activeDhDepth > 0;
+        int dhDepthTexId = dhActive ? activeDhDepth : mcDepthTexId;
+        dataPos.setInt("DhEnabled", dhActive ? 1 : 0);
+        dataPos.setInt("DhReverseZ", dhActive && DistantHorizonsCompat.isDhReverseZ() ? 1 : 0);
+
+        if (dataPosSamplerMap == null
+                || mcDepthTexId != lastPosMcDepthTexture
+                || dhDepthTexId != lastPosDhDepthTexture) {
+            lastPosMcDepthTexture = mcDepthTexId;
+            lastPosDhDepthTexture = dhDepthTexId;
+            dataPosSamplerMap = new SoulSamplerMap()
+                    .set("Depth", new SoulSampler(mcDepthTexId))
+                    .set("DhDepth", new SoulSampler(dhDepthTexId));
+        }
+
+        Fragment posFragment = posEffectFrag.getFragment();
+        posFragment.setUniformMap(dataPos);
+        posFragment.setSamplerMap(dataPosSamplerMap);
+        posFragment.shade();
     }
 }

@@ -4,7 +4,7 @@ plugins {
     id 'org.spongepowered.mixin' version '0.7.+'
 }
 
-version = '0.1.0.3'
+version = '0.1.0.4'
 group = 'net.distant.cosmos'
 archivesBaseName = 'CosmicHorizons'
 
@@ -115,9 +115,9 @@ dependencies {
     implementation fg.deobf("curse.maven:jade-324717:6855440")
     implementation fg.deobf("curse.maven:appleskin-248787:4770828")
 
-    //implementation fg.deobf("maven.modrinth:create:mc1.20.1-6.0.8")
-    //implementation fg.deobf("dev.engine-room.flywheel:flywheel-forge-1.20.1:1.0.5")
-    //runtimeOnly fg.deobf("maven.modrinth:embeddium:0.3.31+mc1.20.1")
+    compileOnly fg.deobf("maven.modrinth:embeddium:EKA4u4Uy")
+    compileOnly fg.deobf("maven.modrinth:oculus:iQ1SwGc3")
+    compileOnly fg.deobf("maven.modrinth:distanthorizons:2.3.6-b-1.20.1")
 }
 
 tasks.withType(JavaCompile).configureEach {

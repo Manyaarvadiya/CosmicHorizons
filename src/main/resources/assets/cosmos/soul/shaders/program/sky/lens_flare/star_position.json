@@ -2,10 +2,13 @@
   "debug": false,
   "fragment": "cosmos:sky/lens_flare/star_position",
   "samplers":[
-    { "name": "Depth", "type": "2D" }
+    { "name": "Depth", "type": "2D" },
+    { "name": "DhDepth", "type": "2D" }
   ],
   "uniforms": [
     { "name": "StarWorldPos", "type": "vec3_array", "count": 8 },
-    { "name": "StarCount", "type": "int", "value": [0] }
+    { "name": "StarCount", "type": "int", "value": [0] },
+    { "name": "DhEnabled", "type": "int", "value": [0] },
+    { "name": "DhReverseZ", "type": "int", "value": [0] }
   ]
 }

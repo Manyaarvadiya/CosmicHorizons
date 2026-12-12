@@ -1,17 +1,24 @@
 package net.distant.cosmos.core.client.render.universe.sky.atmosphere;
 
+import net.distant.cosmos.CosmosMod;
 import net.distant.cosmos.api.universe.data.sky.SkyAtmosphere;
 import net.distant.cosmos.api.universe.data.weather.Aurora;
 import net.distant.cosmos.api.universe.registry.post.CosmosPostEffect;
 import net.distant.cosmos.api.universe.render.CosmosRenderer;
 import net.distant.cosmos.api.universe.render.RenderData;
+import net.distant.cosmos.core.client.render.universe.compat.DistantHorizonsCompat;
+import net.distant.cosmos.core.client.render.universe.compat.ShaderCompat;
 import net.distant.cosmos.core.client.render.universe.sky.SkySettings;
 import net.distant.cosmos.core.client.render.weather.aurora.AuroraRenderer;
 import net.distant.cosmos.core.client.weather.storm.StormSky;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FogType;
+import net.soul.shade.api.sampler.SoulSampler;
+import net.soul.shade.api.sampler.SoulSamplerMap;
 import net.soul.shade.api.shader.effect.SoulPostEffect;
+import net.soul.shade.api.shader.effect.SoulPostEffectFragment;
+import net.soul.shade.api.shader.post.Fragment;
 import net.soul.shade.api.storage.shader.post.effect.SoulPostEffectStorage;
 import net.soul.shade.api.uniform.SoulUniformMap;
 import org.joml.Matrix4f;
@@ -23,10 +30,12 @@ import org.lwjgl.opengl.GL11;
 public class SkyAtmosphereRenderer implements CosmosRenderer {
 
     private static final float FOG_START = 0.875f;
+    public static final float DH_FOG_START = 0.65f;
+    public static final float DH_FOG_END = 0.96f;
     private static final float TILT_STRENGTH= 0.18f;
     private static final float AURORA_GLOW = 0.5f;
     private static final float FADE_OFF= 0.002f;
-    private static final float FOG_END = 0.999f;
+    public static final float FOG_END = 0.999f;
     private static final int SKY_REGION_GRID = 17;
     // extra room (in sin of the angle) under the line where the ground is guaranteed to cover the sky
     private static final float SKY_REGION_MARGIN = 0.03f;
@@ -54,7 +63,11 @@ public class SkyAtmosphereRenderer implements CosmosRenderer {
     private final SoulUniformMap atmosphereUniforms = new SoulUniformMap();
     private final SoulUniformMap terrainUniforms = new SoulUniformMap();
     private final SoulUniformMap ambientUniforms = new SoulUniformMap();
-
+    private final Matrix4f identityMat = new Matrix4f();
+    private SoulSamplerMap terrainSamplerMap;
+    private int lastTerrainAtmosphereTex = -1;
+    private int lastTerrainMcDepthTex = -1;
+    private int lastTerrainDhDepthTex = -1;
 
     private SoulPostEffect effect;
     private final SkyPassTimer passTimer = SkyPassTimer.SHARED;
@@ -80,7 +93,7 @@ public class SkyAtmosphereRenderer implements CosmosRenderer {
         // fought renderSky over the lut and redid it twice per frame
         if (baked == null) bakeIfNeeded(atmosphere);
     }
-    public void setAurora(Aurora aurora, float blend, float phase) {
+    public void setAurora(Aurora aurora, float blend, float phase){
         auroraBlend = aurora == null ? 0f : blend;
         if(aurora == null || blend <= 0f) {
             atmosphereUniforms.setFloat("AuroraBlend", 0f);
@@ -98,11 +111,12 @@ public class SkyAtmosphereRenderer implements CosmosRenderer {
     }
 
     public void renderSky(RenderData skyFrameData, SkyAtmosphere atmosphere, Vector3f sunDirection) {
+        if (ShaderCompat.isShaderPackInUse()) return;
         if(!SkySettings.atmosphere() || submerged() || fade <= FADE_OFF) return;
         bakeIfNeeded(atmosphere);
 
         float flatLen = Mth.sqrt(sunDirection.x * sunDirection.x + sunDirection.z * sunDirection.z);
-        if (flatLen > 1e-4f) sunFlat.set(sunDirection.x / flatLen, sunDirection.z / flatLen);
+        if(flatLen > 1e-4f) sunFlat.set(sunDirection.x / flatLen, sunDirection.z / flatLen);
         else sunFlat.set(0f, 0f);
 
         atmosphereUniforms.setFloat("AtmosphereFade", 1f);
@@ -119,30 +133,54 @@ public class SkyAtmosphereRenderer implements CosmosRenderer {
         atmosphereUniforms.setVec3("StormColor", StormSky.color());
 
         shade("atmosphere", atmosphereUniforms);
-
-        // the atmosphere pass still runs (terrain fog reads it), but when the sky adds exactly nothing the full screen add is skipped
-        if (!addsNothing(atmosphere, sunDirection) && findSkyRegion(skyFrameData)) {
+        // the atmosphere pass still runs (terrain fog reads it), but when the sky adds exactly nothing the full screen add is skipped.
+        // with distant horizons, dh_fade samples MainTarget color below the horizon (and unloaded LODs expose it), so draw full-screen instead of scissoring at the horizon
+        if (!addsNothing(atmosphere, sunDirection)) {
             ambientUniforms.setFloat("AmbientFade", fade);
-            GL11.glEnable(GL11.GL_SCISSOR_TEST);
-            GL11.glScissor(skyRegionX, skyRegionY, skyRegionWidth, skyRegionHeight);
-            shade("fog_ambient", ambientUniforms);
-            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            if (DistantHorizonsCompat.isLoaded()) {
+                shade("fog_ambient", ambientUniforms);
+            } else if (findSkyRegion(skyFrameData)){
+                GL11.glEnable(GL11.GL_SCISSOR_TEST);
+                GL11.glScissor(skyRegionX, skyRegionY, skyRegionWidth, skyRegionHeight);
+                shade("fog_ambient", ambientUniforms);
+                GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            }
         }
         rendered = true;
+        DistantHorizonsCompat.setAtmosphereFrameState(fade, skyFrameData.renderDistance);
     }
 
     @Override
-    public void afterWeather(RenderData skyFrameData) {
-        if(!rendered || !SkySettings.atmosphere()) return;
+    public void afterWeather(RenderData skyFrameData){
+        if (ShaderCompat.isShaderPackInUse()) return;
+        renderTerrainFog(skyFrameData);
+    }
+
+    private void renderTerrainFog(RenderData skyFrameData) {
+        if(!rendered || !SkySettings.atmosphere()){
+                return;
+        }
         unproject(skyFrameData, terrainUniforms);
 
-        float terrainFogDistance = DistantHorizonsFogRange.fogDistance(skyFrameData.renderDistance);
-        float fogStart = terrainFogDistance * Mth.lerp(1f-fade, FOG_START, FOG_END);
+        boolean dhActive = DistantHorizonsCompat.hasActiveDepthThisFrame();
+        boolean dhNeedsTerrainFog = dhActive && !DistantHorizonsCompat.didFarFadeHandleFogThisFrame();
+        float terrainFogDistance = DistantHorizonsFogRange.fogDistance(skyFrameData.renderDistance, true);
+        float fogEnd = dhActive ? terrainFogDistance * DH_FOG_END : terrainFogDistance;
+        float baseStart = dhActive ? DH_FOG_START : FOG_START;
+        float fogStart = fogEnd * Mth.lerp(1f - fade, baseStart, FOG_END);
         // x = start squared, y = start, z = 1 / fog range
-        fogParams.set(fogStart * fogStart, fogStart, 1f / (terrainFogDistance - fogStart));
+        fogParams.set(fogStart * fogStart, fogStart, 1f / Math.max(fogEnd - fogStart, 1e-3f));
         terrainUniforms.setVec3("FogParams", fogParams);
+        terrainUniforms.setFloat("AmbientFade", fade);
         terrainUniforms.setVec3("DepthCull", depthCullFor(skyFrameData.projMatNormal));
-        shade("fog_terrain", terrainUniforms);
+        terrainUniforms.setInt("DhEnabled", dhNeedsTerrainFog ? 1 : 0);
+        terrainUniforms.setInt("DhReverseZ", dhNeedsTerrainFog && DistantHorizonsCompat.isDhReverseZ() ? 1 : 0);
+        terrainUniforms.setInt("DhZeroToOne", dhNeedsTerrainFog && DistantHorizonsCompat.isDhZeroToOne() ? 1 : 0);
+        terrainUniforms.setFloat("DhLodVisibility", dhNeedsTerrainFog ? DistantHorizonsCompat.dhLodVisibility() : 1f);
+        terrainUniforms.setFloat("DhHorizonDirectionY", dhNeedsTerrainFog ? DistantHorizonsCompat.dhHorizonDirectionY() : 1f);
+        terrainUniforms.setFloat("DhHorizonHideAmount", dhNeedsTerrainFog ? DistantHorizonsCompat.dhHorizonHideAmount() : 0f);
+        terrainUniforms.setMat4("DhScreenToEyeMatrix", dhNeedsTerrainFog ? DistantHorizonsCompat.dhScreenToEyeMatrix() : identityMat);
+        shadeTerrainFog(dhNeedsTerrainFog);
     }
 
     @Override
@@ -151,6 +189,10 @@ public class SkyAtmosphereRenderer implements CosmosRenderer {
         effect = null;
         invProjViewValid = false;
         rendered = false;
+        terrainSamplerMap = null;
+        lastTerrainAtmosphereTex = -1;
+        lastTerrainMcDepthTex = -1;
+        lastTerrainDhDepthTex = -1;
     }
 
     private void unproject(RenderData skyFrameData, SoulUniformMap uniforms) {
@@ -172,7 +214,7 @@ public class SkyAtmosphereRenderer implements CosmosRenderer {
     }
 
     // lets the fog shader skip near pixels from the depth alone. only valid for a plain perspective matrix, anything else turns it off (z = 0)
-    private Vector3f depthCullFor(Matrix4f projection) {
+    private Vector3f depthCullFor(Matrix4f projection){
         boolean plainPerspective = projection.m23() == -1f && projection.m33() == 0f && projection.m03() == 0f && projection.m13() == 0f
                 && Math.abs(projection.m00()) > 1e-4f && Math.abs(projection.m11()) > 1e-4f;
         if (!plainPerspective) return depthCull.set(0f, 0f, 0f);
@@ -184,10 +226,10 @@ public class SkyAtmosphereRenderer implements CosmosRenderer {
         return depthCull.set(projection.m22(), projection.m32(), rayScale);
     }
 
-    // the ambient add is drawn before the terrain, so everything that ends up behind loaded ground is wasted work.
+    // the ambient add is drawn befor the terrain, so everything that ends up behind loaded ground is wasted work.
     // a ray that points further below the horizon than the camera height / fog distance allows hits the ground inside the fog range,
     // so only the part of the screen above that line needs the sky. looks at a grid of rays so roll and fov are free. false = no sky on screen at all
-    private boolean findSkyRegion(RenderData skyFrameData) {
+    private boolean findSkyRegion(RenderData skyFrameData){
         Minecraft minecraftClient = Minecraft.getInstance();
         int screenWidth = minecraftClient.getMainRenderTarget().width;
         int screenHeight = minecraftClient.getMainRenderTarget().height;
@@ -195,13 +237,13 @@ public class SkyAtmosphereRenderer implements CosmosRenderer {
         skyRegionY = 0;
         skyRegionWidth = screenWidth;
         skyRegionHeight = screenHeight;
-        if (minecraftClient.level == null || !invProjViewValid) return true;
+        if(minecraftClient.level == null || !invProjViewValid) return true;
 
         float fogRange = DistantHorizonsFogRange.fogDistance(skyFrameData.renderDistance);
         float heightAboveBottom = (float) Math.max(skyFrameData.cameraPositionD.y - minecraftClient.level.getMinBuildHeight(), 0.0);
         if (fogRange <= 0f) return true;
         float lowestSkyY = -(heightAboveBottom / Mth.sqrt(heightAboveBottom * heightAboveBottom + fogRange * fogRange) + SKY_REGION_MARGIN);
-        if (lowestSkyY <= -1f) return true;
+        if(lowestSkyY <= -1f) return true;
 
         int minPixelX = Integer.MAX_VALUE, minPixelY = Integer.MAX_VALUE, maxPixelX = -1, maxPixelY = -1;
         for (int row = 0; row < SKY_REGION_GRID; row++) {
@@ -270,5 +312,40 @@ public class SkyAtmosphereRenderer implements CosmosRenderer {
     private void shade(String name, SoulUniformMap uniforms) {
         SoulPostEffect skyEffect = effect();
         passTimer.time(name, () -> skyEffect.getFragment(name).setUniformMap(uniforms).shade(skyEffect.getFragmentRegistry()));
+    }
+
+    private void shadeTerrainFog(boolean dhActive) {
+        SoulPostEffect skyEffect = effect();
+        if (skyEffect == null) {
+                return;
+        }
+        SoulPostEffectFragment terrainEffectFrag = skyEffect.getFragment("fog_terrain");
+        SoulPostEffectFragment atmosphereEffectFrag = skyEffect.getFragment("atmosphere");
+        if (terrainEffectFrag == null || !terrainEffectFrag.isEnabled() || atmosphereEffectFrag == null) return;
+
+        int atmosphereTexId = atmosphereEffectFrag.getColorTexId();
+        int mcDepthTexId = Minecraft.getInstance().getMainRenderTarget().getDepthTextureId();
+        if (atmosphereTexId <= 0 || mcDepthTexId <= 0) return;
+
+        int dhDepthTexId = dhActive ? DistantHorizonsCompat.dhDepthTextureId() : mcDepthTexId;
+        if(terrainSamplerMap == null
+                || atmosphereTexId != lastTerrainAtmosphereTex
+                || mcDepthTexId != lastTerrainMcDepthTex
+                || dhDepthTexId != lastTerrainDhDepthTex) {
+            lastTerrainAtmosphereTex = atmosphereTexId;
+            lastTerrainMcDepthTex = mcDepthTexId;
+            lastTerrainDhDepthTex = dhDepthTexId;
+            terrainSamplerMap = new SoulSamplerMap()
+                    .set("AtmosphereSampler", new SoulSampler(atmosphereTexId))
+                    .set("DepthSampler", new SoulSampler(mcDepthTexId))
+                    .set("DhDepthSampler", new SoulSampler(dhDepthTexId));
+        }
+
+        Fragment fragment = terrainEffectFrag.getFragment();
+        passTimer.time("fog_terrain", () -> {
+            fragment.setUniformMap(terrainUniforms);
+            fragment.setSamplerMap(terrainSamplerMap);
+            fragment.shade();
+        });
     }
 }
