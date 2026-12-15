@@ -12,6 +12,7 @@ import net.distant.cosmos.core.suit.SpaceSuitMovement;
 import net.distant.cosmos.core.universe.PlanetEntry;
 import net.distant.cosmos.core.universe.PlanetFrame;
 import net.distant.cosmos.core.util.CosmosGravity;
+import net.distant.cosmos.Configuration;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -37,7 +38,6 @@ public class AdvancedController extends SpaceshipController {
     private static final float SUPER_RISE = 0.1F;
     private static final float SUPER_FALL = 0.05F;
     private static final double SUPER_THRUST = 2.6D;
-    private static final double SUPER_SPEED = 0.48D;
     // spin takes 24 ticks in total and the first 8 are the flip part, see spin()
     private static final float TURN_FLIP_TICKS = 8.0F;
     private static final float TURN_SPIN_TICKS = 24.0F;
@@ -771,7 +771,7 @@ public class AdvancedController extends SpaceshipController {
             nextVelocity = reverseBurn(nextVelocity);
         }
 
-        double limit = spaceship.getMaxSpaceSpeed() * (1.0D + SUPER_SPEED * boost);
+        double limit = spaceship.getMaxSpaceSpeed() * (1.0D + Configuration.superSpeed * boost);
         if (nextVelocity.lengthSqr() > limit * limit){
             double ratio = limit / nextVelocity.length();
             // over the limit: with super its clamped hard, without it bleeds off slowly

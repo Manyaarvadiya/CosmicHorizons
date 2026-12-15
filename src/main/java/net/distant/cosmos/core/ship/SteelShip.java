@@ -7,6 +7,7 @@ import net.distant.cosmos.core.client.render.entity.ship.SteelShipLook;
 import net.distant.cosmos.core.ship.controller.AdvancedController;
 import net.distant.cosmos.core.registry.CosmosEntities;
 import net.distant.cosmos.core.registry.CosmosItems;
+import net.distant.cosmos.Configuration;
 import net.minecraft.world.item.Item;
 
 // our own ship, written the way an addon would write theirs. it is the example for ShipDefinition
@@ -26,6 +27,7 @@ public final class SteelShip {
                     .landedHullBox(1.03125F, 1.19F, 0.0F, 0.40625F, 1.19F, 0.5F)
                     .seat(0.0F, 0.03F, 0.2F)
                     .exit(0.0F, 2.4F, 0.2F)
+                    .thrust(0.055D, Configuration.steelShipSpeed)
                     .controller(AdvancedController::new))
             .look(SteelShipLook::create)
             // hull is almost 4 blocks long, so it cant spawn on top of the player

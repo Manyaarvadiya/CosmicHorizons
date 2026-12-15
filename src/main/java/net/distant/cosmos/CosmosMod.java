@@ -16,6 +16,7 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.apache.logging.log4j.LogManager;
@@ -28,6 +29,7 @@ public class CosmosMod {
 
     public CosmosMod() {
         MinecraftForge.EVENT_BUS.register(this);
+		final ModLoadingContext modLoadingContext = ModLoadingContext.get();
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         CosmosNetworkHandler.register();
         LOGGER.info("[CosmosMod] Network registered.");
@@ -50,6 +52,7 @@ public class CosmosMod {
         MinecraftForge.EVENT_BUS.addGenericListener(Entity.class, this::attachCapabilities);
 
         LOGGER.info("[CosmosMod] Steel-ball physics handler registered.");
+        Configuration.generateConfigs(modLoadingContext);
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event){
